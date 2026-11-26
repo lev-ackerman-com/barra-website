@@ -1,0 +1,198 @@
+/* Dagdag lang. Walang binago sa style.css. Gumagamit ng variables mo (--paper, --line, --ink, --yel, --red, --bg, --r). */
+
+/* ===== Mobile menu: CTA + Messenger + Call, active dot ===== */
+.mfoot{display:none}
+@media(max-width:960px){
+  #menu{padding-bottom:max(40px,env(safe-area-inset-bottom))}
+  #menu{gap:2px}
+  #menu a:not(.btn):not(.ib){position:relative;display:block;font-size:1.7rem;padding:6px 0}
+  #menu a:not(.btn):not(.ib)::before{content:"";position:absolute;left:-22px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--red);transform:scale(0);transition:transform .35s var(--ease)}
+  #menu a.on:not(.btn):not(.ib)::before{transform:scale(1)}
+  .mfoot{display:flex;align-items:center;gap:10px;width:100%;margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+  #menu .mfoot a.btn{flex:1;font-size:1rem;font-weight:700;letter-spacing:0;padding:14px 20px;border-radius:14px}
+  #menu .mfoot a.ib{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--paper);border:1px solid var(--line);color:var(--ink);font-size:1rem;font-weight:400;padding:0}
+  .mfoot .ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .mfoot [hidden]{display:none}
+}
+
+/* ===== Forms sa mobile ===== */
+form>*{min-width:0}
+input[type=date],input[type=datetime-local]{min-width:0;max-width:100%}
+@media(max-width:640px){
+  .panel{padding:20px 16px;border-radius:24px}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -4px 20px;padding:4px;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:none;white-space:nowrap;scroll-snap-align:start;min-height:44px}
+  input:not([type=radio]),textarea{font-size:16px;min-height:52px}
+  textarea{min-height:120px}
+  form .btn{justify-self:stretch;width:100%;min-height:54px;position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:3}
+}
+
+/* ===== Help widget ===== */
+.chat{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:55;font-family:inherit;color:var(--ink)}
+body.menu .chat{display:none}
+.btt{right:16px;bottom:calc(88px + env(safe-area-inset-bottom))}
+.chat-fab{display:grid;place-items:center;width:56px;height:56px;border:0;border-radius:50%;background:var(--wine);color:#fff;cursor:pointer;box-shadow:0 12px 30px -10px rgba(31,23,16,.55);transition:transform .35s var(--ease)}
+.chat-fab:hover{transform:translateY(-3px)}
+.chat-fab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chat-panel{position:absolute;right:0;bottom:70px;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100dvh - 120px));display:flex;flex-direction:column;overflow:hidden;background:var(--paper);border:1px solid var(--line);border-radius:26px;box-shadow:0 28px 60px -24px rgba(31,23,16,.55);transform-origin:bottom right;transform:scale(.94) translateY(8px);opacity:0;visibility:hidden;transition:transform .35s var(--ease),opacity .25s,visibility 0s .35s}
+.chat.open .chat-panel{transform:none;opacity:1;visibility:visible;transition:transform .35s var(--ease),opacity .25s}
+.chat-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;background:var(--wine);color:#fff;font-weight:700}
+.chat-x{width:36px;height:36px;border:0;background:transparent;color:#fff;font-size:24px;line-height:1;cursor:pointer;border-radius:10px}
+.chat-body{position:relative;flex:1 1 auto;min-height:150px;display:flex;flex-direction:column;gap:10px;padding:16px;overflow-y:auto;overscroll-behavior:contain}
+.cm{max-width:88%;padding:10px 14px;border-radius:18px;font-size:.95rem;line-height:1.45}
+.cm.bot{background:var(--bg);border-bottom-left-radius:6px}
+.cm.me{align-self:flex-end;background:var(--yel);border-bottom-right-radius:6px;font-weight:600}
+.cm button{display:block;margin-top:6px;padding:0;border:0;background:none;color:var(--red);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.chat-qs{flex:none;border-top:1px solid var(--line)}
+.chat-qt{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:0 16px;border:0;background:transparent;color:var(--ink);font:700 .88rem inherit;font-family:inherit;cursor:pointer}
+.chat-qt i{width:8px;height:8px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .3s var(--ease)}
+.chat-qs.open .chat-qt i{transform:rotate(-135deg)}
+.chat-chips{display:none;flex-direction:column;align-items:stretch;gap:6px;max-height:34vh;overflow-y:auto;padding:0 16px 12px}
+.chat-qs.open .chat-chips{display:flex}
+.chat-chips button{min-height:42px;padding:9px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:600 .88rem/1.25 inherit;font-family:inherit;text-align:left;cursor:pointer;transition:border-color .25s,background .25s}
+.chat-chips button:hover{border-color:var(--ink);background:#fff}
+.chat-foot{flex:none;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 10px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.chat-foot p{grid-column:1/-1;font-size:.82rem;color:var(--mute);line-height:1.2}
+.chat-foot .btn{min-height:46px;padding:11px 16px;font-size:.95rem}
+.chat-foot .btn.alt{background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.chat-foot .btn:only-of-type{grid-column:1/-1}
+@media(max-width:640px){.chat-panel{max-height:calc(100dvh - 96px);bottom:68px}}
+@media(prefers-reduced-motion:reduce){.chat-panel{transition:none}}
+
+/* ===== +63 phone field ===== */
+.ph{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:14px;background:var(--bg);transition:border-color .25s,box-shadow .25s,background .25s;font-weight:400}
+.ph:hover{border-color:#cdbfa6}
+.ph:focus-within{border-color:var(--ink);background:#fff;box-shadow:0 0 0 4px rgba(242,183,5,.35)}
+.ph b{display:grid;place-items:center;padding:0 14px;font-weight:700;border-right:1px solid var(--line);color:var(--ink)}
+.ph .ph-in{flex:1;min-width:0;border:0;background:transparent;border-radius:0 14px 14px 0;box-shadow:none}
+.ph .ph-in:focus,.ph .ph-in:hover{border:0;background:transparent;box-shadow:none}
+
+/* ===== Ayos: laki ng submit button at resize ng textarea ===== */
+form .btn{grid-column:1/-1;align-self:start}
+textarea{resize:vertical;max-width:100%}
+
+/* ===== Dropdown (kapareho ng itsura ng inputs) ===== */
+select{font:inherit;font-weight:400;padding:14px 44px 14px 16px;border:1px solid var(--line);border-radius:14px;background-color:var(--bg);color:var(--ink);cursor:pointer;appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%232a1015' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 16px center;transition:border-color .25s,box-shadow .25s,background-color .25s}
+select:hover{border-color:#cdbfa6}
+select:focus{outline:0;border-color:var(--ink);background-color:#fff;box-shadow:0 0 0 4px rgba(242,183,5,.35)}
+select:has(option[value=""]:checked){color:#8d7d76}
+@media(max-width:640px){select{font-size:16px;min-height:52px}}
+/* ===== Custom dropdown at date/time picker (para sa pickers.js) ===== */
+.sel{position:relative;display:block}
+.native-hid{position:absolute!important;left:0;bottom:0;width:100%;height:1px;opacity:0;pointer-events:none;border:0!important;padding:0!important;min-height:0!important;box-shadow:none!important}
+.sel-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;font:inherit;font-weight:400;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);cursor:pointer;transition:border-color .25s,box-shadow .25s,background .25s}
+.sel-btn:hover{border-color:#cdbfa6}
+.sel-btn:focus-visible,.sel-btn[aria-expanded=true]{outline:0;border-color:var(--ink);background:#fff;box-shadow:0 0 0 4px rgba(242,183,5,.35)}
+.sel-btn.empty{color:#8d7d76}
+.sel-btn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sel-btn svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s var(--ease)}
+.sel-btn:not(.dp-btn)[aria-expanded=true] svg{transform:rotate(180deg)}
+.pop{position:fixed;z-index:100;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(42,16,21,.22);padding:6px;font-size:.95rem}
+.pop[hidden]{display:none}
+.sel-list{display:flex;flex-direction:column;max-height:min(280px,50vh);overflow-y:auto;overscroll-behavior:contain}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-weight:500;padding:11px 14px;border:0;border-radius:10px;background:none;color:inherit;cursor:pointer}
+.opt:hover,.opt:focus-visible{background:var(--blush);outline:0}
+.opt.on{background:var(--ink);color:var(--paper)}
+.dp-pop{width:304px;padding:14px}
+.dp-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.dp-h strong{font-weight:700}
+.dp-n{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:none;color:inherit;cursor:pointer}
+.dp-n:hover{background:var(--blush)}
+.dp-n svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dp-w,.dp-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.dp-w span{font:500 .7rem/2 "IBM Plex Mono",ui-monospace,monospace;color:var(--mute);text-transform:uppercase}
+.dp-d{aspect-ratio:1;border:0;border-radius:10px;background:none;font:inherit;color:inherit;cursor:pointer}
+.dp-d:hover,.dp-d:focus-visible{background:var(--blush);outline:0}
+.dp-d.td{box-shadow:inset 0 0 0 1.5px var(--red)}
+.dp-d.on{background:var(--ink);color:var(--paper)}
+.dp-t{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.dp-l{font:500 .7rem/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.dp-c{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+.dp-c button,.dp-ap button{padding:7px 0;border:1px solid var(--line);border-radius:8px;background:none;font:inherit;font-size:.85rem;color:inherit;cursor:pointer}
+.dp-c button:hover,.dp-ap button:hover{background:var(--blush)}
+.dp-c button.on,.dp-ap button.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.dp-ap{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dp-f{display:flex;justify-content:space-between;gap:8px;margin-top:12px}
+.dp-f button{padding:8px 14px;border:0;border-radius:10px;background:none;font:inherit;font-weight:600;font-size:.9rem;color:var(--red);cursor:pointer}
+.dp-f button:hover{background:var(--blush)}
+.dp-f .dp-ok{margin-left:auto;background:var(--ink);color:var(--paper)}
+.pop-bd{position:fixed;inset:0;z-index:99;background:rgba(20,12,6,.45);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.pop-bd.on{opacity:1;visibility:visible}
+@media(max-width:640px){
+  .sel-btn{font-size:16px;min-height:52px}
+  .pop.pop-sheet{left:0;right:0;top:auto;bottom:0;width:auto;max-width:none;border-radius:22px 22px 0 0;padding:14px 14px max(14px,env(safe-area-inset-bottom));max-height:80vh;overflow-y:auto;animation:sheetUp .3s var(--ease)}
+  .pop.sel-list.pop-sheet{max-height:70vh}
+  .dp-pop.pop-sheet{width:auto}
+  .opt{padding:14px}
+  .dp-d{min-height:42px}
+}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0}}
+
+/* ===== Invalid na phone/email: pulang border pagkatapos mag-type ===== */
+input:user-invalid{border-color:var(--red)}
+.ph:has(.ph-in:user-invalid){border-color:var(--red)}
+
+/* ===== "On the bus" section: kulay hanggang kaliwa at kanang dulo ng screen ===== */
+#how{max-width:none;margin:110px 0 0;padding:0;background:var(--wine)}
+#how .how{max-width:1180px;margin:0 auto;background:none;border-radius:0;padding:clamp(44px,7vw,80px) 5vw}
+@media(max-width:640px){#how{margin-top:76px}}
+
+/* ===== Road at bus sa kaliwa (road.js) ===== */
+:root{--F:calc((100vw - 1180px)/2 + 5vw);--rbw:clamp(36px,calc(var(--F) - 90px),96px);--rlw:calc(var(--rbw) + 30px);--rnav:33px}
+.rd,.rd-bus,.rd-term{display:none}
+@media(min-width:1240px){
+  /* layers (lahat nasa ilalim ng content): kalsada -3, bus -2, terminal sign -1.
+     Ang hero, marquee, #how at footer ang tumatakip sa bus, kaya lumalabas at pumapasok siya sa mga ito. */
+  .rd{display:block;position:absolute;left:0;width:100%;z-index:-3;pointer-events:none}
+  .rd-lane{position:absolute;top:0;bottom:0;left:calc(var(--F)/2 - var(--rlw)/2);width:var(--rlw);background:#2a2022;border-inline:3px solid rgba(255,250,243,.5);box-shadow:0 0 0 1px rgba(42,16,21,.25)}
+  .rd-lane::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:4px;margin-left:-2px;background:repeating-linear-gradient(to bottom,var(--yel) 0 28px,transparent 28px 64px);opacity:.85}
+  /* ang bus ay fixed sa gitna ng screen (sa ilalim ng nav), kaya hindi na nahuhuli sa scroll */
+  .rd-bus{display:block;position:fixed;z-index:-2;pointer-events:none;--ar:3.944;left:calc(var(--F)/2 - var(--rbw)/2);top:calc(50% + var(--rnav));width:var(--rbw);height:calc(var(--rbw)*var(--ar));margin-top:calc(var(--rbw)*var(--ar)/-2)}
+  .rd-car{position:absolute;inset:0;filter:drop-shadow(0 10px 12px rgba(0,0,0,.45))}
+  .rd-car img{position:absolute;left:0;top:0;width:calc(var(--rbw)*var(--ar));height:var(--rbw);max-width:none;transform-origin:0 0;transform:translateX(var(--rbw)) rotate(90deg)}
+  /* usok sa likod ng bus (taas), mas makapal kapag nag-i-scroll */
+  .rd-smoke{position:absolute;left:0;right:0;top:4px;height:0;opacity:.45;transition:opacity .5s}
+  .rd-bus.rolling .rd-smoke{opacity:1}
+  .rd-smoke i{position:absolute;top:0;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;opacity:0;background:radial-gradient(circle,rgba(240,235,230,.85),rgba(240,235,230,0) 70%);animation:rdSmoke 2.6s ease-out infinite}
+  .rd-smoke i:nth-child(2){margin-left:-17px;animation-delay:.9s;animation-duration:2.9s}
+  .rd-smoke i:nth-child(3){margin-left:5px;animation-delay:1.7s;animation-duration:2.4s}
+  @keyframes rdSmoke{0%{opacity:0;transform:translate(0,0) scale(.5)}18%{opacity:.85}100%{opacity:0;transform:translate(-7px,-62px) scale(2.8)}}
+  /* terminal sign sa magkabilang dulo ng kalsada */
+  .rd-term{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:absolute;z-index:-1;pointer-events:none;left:calc(var(--F)/2 - var(--rlw)/2 - 12px);width:calc(var(--rlw) + 24px);height:42px;background:var(--wine);color:var(--bg);border:2px solid rgba(255,250,243,.2);font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;text-transform:uppercase;text-align:center;box-shadow:0 8px 16px rgba(42,16,21,.28)}
+  .rd-term b{font-weight:600;font-size:clamp(.5rem,calc(var(--rlw)/12),.72rem);letter-spacing:.08em;line-height:1;white-space:nowrap}
+  .rd-term small{font-size:.46rem;letter-spacing:.22em;line-height:1;color:var(--yel)}
+  .rd-term.t1{border-top:0;border-radius:0 0 14px 14px}
+  .rd-term.t2{border-bottom:0;border-radius:14px 14px 0 0}
+  /* tunnel: lulusot ang bus sa ilalim ng #how (mas mataas ang section kaya natatakpan siya) at may bunganga sa taas at baba */
+  #how{position:relative}
+  #how::before,#how::after{content:"";position:absolute;z-index:1;pointer-events:none;left:calc(var(--F)/2 - var(--rlw)/2 - 12px);width:calc(var(--rlw) + 24px);height:30px;border:2px solid rgba(255,250,243,.16)}
+  #how::before{top:-14px;border-radius:18px 18px 4px 4px;background:linear-gradient(#12050a,#34141b);box-shadow:0 6px 14px rgba(0,0,0,.35)}
+  #how::after{bottom:-14px;border-radius:4px 4px 18px 18px;background:linear-gradient(#34141b,#12050a);box-shadow:0 8px 14px rgba(0,0,0,.35)}
+}
+
+/* ===== Trust badges at testimonials ===== */
+.trust{padding-top:64px}
+.trust-in{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+.trust-i{display:grid;grid-template-columns:40px 1fr;gap:0 16px;align-items:start;padding:26px 24px 26px 0}
+.trust-i+.trust-i{padding-left:24px;border-left:1px solid var(--line)}
+.trust-i svg{width:36px;height:36px;fill:none;stroke:var(--red);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.trust-i b{display:block;font-weight:800;font-size:1.08rem;letter-spacing:-.01em;line-height:1.3}
+.trust-i span{display:block;margin-top:3px;color:var(--mute);font-size:.94rem;line-height:1.5}
+.voices{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+.voice{margin:0;display:flex;flex-direction:column;gap:16px;padding:34px 28px 30px 0}
+.voice+.voice{padding-left:28px;border-left:1px solid var(--line)}
+.voice .st{color:var(--yel);letter-spacing:.18em;font-size:1rem;line-height:1}
+.voice blockquote{margin:0;font:400 1.5rem/1.28 "Instrument Serif",Georgia,"Times New Roman",serif;letter-spacing:-.005em}
+.voice figcaption{margin-top:auto;padding-top:6px;font:500 .72rem/1.6 "IBM Plex Mono",ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.voice figcaption b{display:block;font-weight:500;color:var(--ink)}
+@media(max-width:860px){
+  .trust{padding-top:44px}
+  .trust-in,.voices{grid-template-columns:1fr}
+  .trust-i,.trust-i+.trust-i{padding:20px 0;border-left:0}
+  .trust-i+.trust-i{border-top:1px solid var(--line)}
+  .voice,.voice+.voice{padding:26px 0;border-left:0}
+  .voice+.voice{border-top:1px solid var(--line)}
+}

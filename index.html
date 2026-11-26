@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f1e7">
+<title>Barra's Transportation Services | Bus Rental, Complaints, Lost & Found, Feedback</title>
+<meta name="description" content="Official website of Barra's Transportation Services. Rent a bus, file a complaint, report a lost item, or send us your feedback.">
+<link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/extras.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div id="progress" aria-hidden="true"></div>
+<div id="splash" aria-hidden="true"><img src="assets/images/logo.svg" alt="" width="64" height="64"><span>Barra's Transportation Services</span></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top"><img src="assets/images/logo.svg" alt="" width="38" height="38"><span><b>Barra's</b><small>Transportation Services</small></span></a>
+  <nav id="menu" aria-label="Main">
+    <i class="ind" aria-hidden="true"></i>
+    <a href="#dashboard">Dashboard</a><a href="#services">Services</a><a href="#how">How it works</a><a href="#gallery">Gallery</a><a href="#faq">Questions</a><a href="#contact">Contact</a>
+    <div class="mfoot">
+      <a class="btn" href="#services" data-open="rental">Rent a bus</a>
+      <a class="ib" data-messenger aria-label="Messenger"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></a>
+      <a class="ib" data-call aria-label="Call"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></a>
+    </div>
+  </nav>
+  <div class="nr">
+    <span class="count" id="count" aria-hidden="true">01 / 07</span>
+    <a class="btn sm" href="#services" data-open="complaint">File a complaint</a>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><i></i><i></i></button>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="top" data-sec>
+  <div class="hero-img" id="heroImg" role="img" aria-label="Survivor bus 8524 at sunset"></div>
+  <div class="hero-in">
+    <div class="hero-copy">
+      <p class="seat" id="seatNote" hidden></p>
+      <p class="eyebrow"><span>01 / Route log</span><span>Alabang TSC ⇄ PITX</span></p>
+      <h1><span class="ln"><span>Alabang to PITX.</span></span><span class="ln"><span><em>And back again.</em></span></span></h1>
+      <p class="sub">Regular trips run both ways, every day. Need a whole bus for an outing, a wedding or a company event? Rent one from us.</p>
+      <div class="cta"><a class="btn" href="#services" data-open="rental">Rent a bus ↗</a><a class="btn ghost" href="#dashboard">Today's trips ↓</a></div>
+      <dl class="sheet">
+        <div><dt>Route</dt><dd>Alabang TSC ⇄ PITX, both directions</dd></div>
+        <div><dt>Services</dt><dd>Bus rental · Lost and found</dd></div>
+        <div><dt>Notes</dt><dd>Complaints and feedback go straight to our team</dd></div>
+      </dl>
+      <p class="convo">Something to report, or a kind word to share? <a href="#services">Start a conversation ↗</a></p>
+    </div>
+    <aside class="board" aria-label="Sample departures">
+      <div class="bd-top"><span>02 / Departures</span><small>Schedule</small></div>
+      <p class="bd-route" id="boardRoute"></p>
+      <div class="bd-switch" role="group" aria-label="Direction">
+        <button type="button" data-dir="Alabang TSC to PITX" aria-pressed="true">Alabang → PITX</button>
+        <button type="button" data-dir="PITX to Alabang TSC" aria-pressed="false">PITX → Alabang</button>
+      </div>
+      <ol class="bd-list" id="boardList"></ol>
+      <p class="bd-note">Sample times for now. This board will show the live schedule once it is connected.</p>
+    </aside>
+  </div>
+</section>
+<div class="tick" aria-hidden="true"><div class="tick-in" id="tick"></div></div>
+
+<!-- Trust badges: siguraduhing totoo ang bawat isa bago i-post. Palitan ang text o tanggalin ang hindi totoo. -->
+<section class="wrap trust" aria-label="Why ride with us">
+  <div class="trust-in" data-r>
+    <div class="trust-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-3zM8.5 12l2.5 2.5 4.5-5"/></svg><div><b>LTFRB franchise</b><span>We operate under an LTFRB franchise.</span></div></div>
+    <div class="trust-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 18 0H3zM12 12v6a2 2 0 0 0 4 0"/></svg><div><b>Insured trips</b><span>Passengers are covered by insurance on every trip.</span></div></div>
+    <div class="trust-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><div><b>GPS-tracked buses</b><span>Every bus is tracked, so we can locate it at any time.</span></div></div>
+  </div>
+</section>
+
+<section id="dashboard" class="wrap" data-sec>
+  <div class="head" data-r><p class="idx">03 / Today's trips</p><h2>Today's <em>trips.</em></h2><p>Sample data for now. <span class="upd" id="clock"></span></p></div>
+  <div class="stats">
+    <div class="stat y" data-r><b data-count="24">0</b><span>Buses on the road today</span></div>
+    <div class="stat" data-r style="--d:80ms"><b data-count="96">0</b><span>% on-time this week</span></div>
+    <div class="stat" data-r style="--d:160ms"><b data-count="132">0</b><span>Complaints resolved this month</span></div>
+    <div class="stat" data-r style="--d:240ms"><b data-count="18">0</b><span>Lost items returned to owners</span></div>
+  </div>
+  <div class="table" id="trips" data-r></div>
+</section>
+
+<section id="services" class="wrap" data-sec>
+  <div class="head" data-r><p class="idx">04 / Services</p><h2>What do you <em>need?</em></h2><p>Pick one and fill in the form. Every form is sent directly to our team's email.</p></div>
+  <div class="cards">
+    <button class="card" data-open="rental" data-r><i><svg viewBox="0 0 24 24"><path d="M4 6h16a1 1 0 0 1 1 1v9H3V7a1 1 0 0 1 1-1zM3 16h18M6 9h12v3H6zM7 19.5a1.5 1.5 0 1 0 0-3M17 19.5a1.5 1.5 0 1 0 0-3"/></svg></i><h3>Bus rental</h3><p>For outings, field trips, weddings, and company events. Share your date and destination and we will send you a quotation.</p><span class="go">Request a quotation</span></button>
+    <button class="card" data-open="complaint" data-r style="--d:90ms"><i><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3L12 3zM12 10v4M12 17h.01"/></svg></i><h3>File a complaint</h3><p>Had a poor experience on a trip or with our crew? Tell us, along with the bus number if you know it.</p><span class="go">Submit a complaint</span></button>
+    <button class="card" data-open="lost" data-r><i><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></i><h3>Lost and found</h3><p>Left a bag, phone, or other belongings on the bus? Describe the item and we will check if it is at the terminal.</p><span class="go">Report a lost item</span></button>
+    <button class="card" data-open="feedback" data-r style="--d:90ms"><i><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.7 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8L12 3z"/></svg></i><h3>Feedback</h3><p>Enjoyed your trip, or know how we can do better? Your opinion matters to us.</p><span class="go">Share your feedback</span></button>
+  </div>
+
+  <div class="panel" id="panel" hidden>
+    <div class="tabs">
+      <button data-tab="rental">Bus rental</button><button data-tab="complaint">Complaint</button><button data-tab="lost">Lost and found</button><button data-tab="feedback">Feedback</button>
+    </div>
+
+    <form data-form="rental">
+      <input type="hidden" name="_subject" value="New request: Bus rental">
+      <label>Full name<input placeholder="First and last name" name="name" required autocomplete="name"></label>
+      <label>Phone number<span class="ph"><b>+63</b><input class="ph-in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="9XX XXX XXXX" required><input type="hidden" name="phone"></span></label>
+      <label>Email<input placeholder="name@email.com" name="email" type="email" required autocomplete="email"></label>
+      <label>Trip date<input name="date" type="date" required></label>
+      <label>Pick-up and destination<input placeholder="Where from and where to" name="route" required></label>
+      <label>Number of passengers<input name="passengers" type="number" min="1" inputmode="numeric" placeholder="How many people" required></label>
+      <label class="full">Additional details<textarea placeholder="Anything else we should know" name="details" rows="3"></textarea></label>
+      <button class="btn" type="submit">Request a quotation</button>
+    </form>
+
+    <form data-form="complaint" hidden>
+      <input type="hidden" name="_subject" value="New complaint">
+      <label>Bus number (optional)<input name="bus" class="f-bus" placeholder="Any code, e.g. 8524" autocapitalize="characters" autocomplete="off"></label>
+      <label>Seat number (optional)<input name="seat" class="f-seat" placeholder="e.g. 12" autocomplete="off"></label>
+      <label>Route (optional)<select name="route"><option value="">Select route</option><option>Alabang TSC to PITX</option><option>PITX to Alabang TSC</option></select></label>
+      <label>Date and time of incident<input name="when" type="datetime-local"></label>
+      <label class="full">What happened?<textarea placeholder="Tell us what happened" name="details" rows="4" required></textarea></label>
+      <label>Name (optional)<input placeholder="First and last name" name="name" autocomplete="name"></label>
+      <label>Email (optional)<input placeholder="name@email.com" name="email" type="email" autocomplete="email"></label>
+      <label>Phone number (optional)<span class="ph"><b>+63</b><input class="ph-in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="9XX XXX XXXX"><input type="hidden" name="phone"></span></label>
+      <button class="btn" type="submit">Submit complaint</button>
+    </form>
+
+    <form data-form="lost" hidden>
+      <input type="hidden" name="_subject" value="Lost item report">
+      <label>What did you leave behind?<input placeholder="e.g. black backpack" name="item" required></label>
+      <label>Bus number (optional)<input name="bus" class="f-bus" placeholder="Any code, e.g. 8524" autocapitalize="characters" autocomplete="off"></label>
+      <label>Seat number (optional)<input name="seat" class="f-seat" placeholder="e.g. 12" autocomplete="off"></label>
+      <label>Trip date<input name="date" type="date"></label>
+      <label class="full">Description (color, brand, contents)<textarea placeholder="Color, brand, what is inside" name="details" rows="3" required></textarea></label>
+      <label>Your name<input placeholder="First and last name" name="name" required autocomplete="name"></label>
+      <label>Phone number<span class="ph"><b>+63</b><input class="ph-in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="9XX XXX XXXX" required><input type="hidden" name="phone"></span></label>
+      <label>Email (optional)<input placeholder="name@email.com" name="email" type="email" autocomplete="email"></label>
+      <button class="btn" type="submit">Report lost item</button>
+    </form>
+
+    <form data-form="feedback" hidden>
+      <input type="hidden" name="_subject" value="New feedback">
+      <fieldset class="full"><legend>How was your trip?</legend>
+        <div class="stars"><input type="radio" name="rating" id="s5" value="5"><label for="s5" title="5 stars">★</label><input type="radio" name="rating" id="s4" value="4"><label for="s4" title="4 stars">★</label><input type="radio" name="rating" id="s3" value="3"><label for="s3" title="3 stars">★</label><input type="radio" name="rating" id="s2" value="2"><label for="s2" title="2 stars">★</label><input type="radio" name="rating" id="s1" value="1"><label for="s1" title="1 star">★</label></div>
+      </fieldset>
+      <label>Bus number (optional)<input name="bus" class="f-bus" placeholder="Any code, e.g. 8524" autocapitalize="characters" autocomplete="off"></label>
+      <label>Seat number (optional)<input name="seat" class="f-seat" placeholder="e.g. 12" autocomplete="off"></label>
+      <label class="full">Your feedback<textarea placeholder="Tell us about your trip" name="message" rows="4" required></textarea></label>
+      <button class="btn" type="submit">Send feedback</button>
+    </form>
+    <p class="msg" id="msg" role="status"></p>
+  </div>
+</section>
+
+<section id="how" class="wrap" data-sec>
+  <div class="how" data-r>
+    <div><p class="idx">05 / On the bus</p><h2>On the bus <em>right now?</em></h2><p>There is a QR code on every seat. No app to download.</p><div class="tag" aria-hidden="true"><div class="tag-top"><span>Barra's</span><span>Seat tag</span></div><svg class="qr" viewBox="0 0 21 21" fill-rule="evenodd"><path d="M0 0h7v7h-7zM1 1v5h5v-5zM2 2h3v3h-3zM14 0h7v7h-7zM15 1v5h5v-5zM16 2h3v3h-3zM0 14h7v7h-7zM1 15v5h5v-5zM2 16h3v3h-3zM10 0h1v1h-1zM11 0h1v1h-1zM12 0h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM12 1h1v1h-1zM11 2h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM12 3h1v1h-1zM8 4h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM12 7h1v1h-1zM0 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM5 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM20 9h1v1h-1zM0 10h1v1h-1zM2 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM0 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM18 11h1v1h-1zM6 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM18 12h1v1h-1zM20 12h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM18 13h1v1h-1zM19 13h1v1h-1zM10 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM8 15h1v1h-1zM10 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM20 15h1v1h-1zM14 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM20 16h1v1h-1zM8 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM12 18h1v1h-1zM14 18h1v1h-1zM20 18h1v1h-1zM9 19h1v1h-1zM13 19h1v1h-1zM14 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM19 19h1v1h-1zM20 19h1v1h-1zM8 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1z"/></svg><div class="tag-row"><b>Bus 8524</b></div><span class="tag-cta">Scan to send a note</span></div></div>
+    <ol id="steps">
+      <i class="spine" aria-hidden="true"><b></b></i>
+      <li><b>Scan the QR code</b><span>Use your phone's camera.</span></li>
+      <li><b>Fill in the form</b><span>Your bus number is already filled in for you.</span></li>
+      <li><b>Send it</b><span>Our team receives it by email.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section id="gallery" class="wrap" data-sec>
+  <div class="head" data-r><p class="idx">06 / Gallery</p><h2>Our buses, <em>on the road.</em></h2><p>Our buses and trips on the road. Tap a photo to enlarge it.</p></div>
+  <div class="gal">
+    <figure data-r data-n="Plate 01"><img src="assets/images/gallery-1.jpg" alt="Survivor bus on the road" loading="lazy"></figure>
+    <figure data-r style="--d:100ms" data-n="Plate 02"><img src="assets/images/gallery-2.jpg" alt="Front of the bus" loading="lazy"></figure>
+    <figure data-r style="--d:200ms" data-n="Plate 03"><img src="assets/images/gallery-3.jpg" alt="Side of the bus" loading="lazy"></figure>
+    <figure data-r style="--d:300ms" data-n="Plate 04"><img src="assets/images/gallery-4.jpg" alt="Bus at sunset" loading="lazy"></figure>
+  </div>
+</section>
+
+<!-- Testimonials: sample pa lang ito. Palitan ng totoong review (na may pahintulot ng pasahero). -->
+<section id="voices" class="wrap">
+  <div class="head" data-r><p class="idx">Passenger notes</p><h2>What riders <em>say.</em></h2><p>Sample reviews for now.</p></div>
+  <div class="voices" data-r>
+    <figure class="voice"><span class="st" aria-label="5 out of 5 stars">★★★★★</span><blockquote>“The bus was clean and left on time. The driver even warned us about traffic ahead.”</blockquote><figcaption><b>Maria S.</b>Alabang TSC to PITX · Feedback</figcaption></figure>
+    <figure class="voice"><span class="st" aria-label="5 out of 5 stars">★★★★★</span><blockquote>“We rented a bus for our school field trip. The team replied fast and the quotation was clear.”</blockquote><figcaption><b>Mr. Reyes</b>Bus rental · Feedback</figcaption></figure>
+    <figure class="voice"><span class="st" aria-label="4 out of 5 stars">★★★★☆</span><blockquote>“I left my umbrella on the bus. I filled in the form and heard back the same day.”</blockquote><figcaption><b>Jun D.</b>Lost and found · Feedback</figcaption></figure>
+  </div>
+</section>
+
+<section id="faq" class="wrap" data-sec>
+  <div class="head" data-r><p class="idx">07 / Questions</p><h2>Quick <em>answers.</em></h2><p>A few things people ask before they send a request.</p><p class="ask">Not here? <a href="#services">Start a conversation ↗</a></p></div>
+  <div class="faq" data-r>
+    <div class="qa"><button aria-expanded="false">How do I rent a bus?<i></i></button><div class="ans"><p>Open Bus rental under Services, fill in your trip date, route and number of passengers, then send it. Our team replies with a quotation by email or phone.</p></div></div>
+    <div class="qa"><button aria-expanded="false">Where do my complaints and feedback go?<i></i></button><div class="ans"><p>Directly to our team's email. Add the bus number if you know it so we can trace the exact trip.</p></div></div>
+    <div class="qa"><button aria-expanded="false">I left something on the bus. What should I do?<i></i></button><div class="ans"><p>File a lost item report with the bus number, seat, trip date and a clear description. We will check with the terminal and contact you.</p></div></div>
+    <div class="qa"><button aria-expanded="false">Do I need to download an app?<i></i></button><div class="ans"><p>No. Scan the QR code on your seat with your phone camera and the form opens in your browser, with your bus number already filled in.</p></div></div>
+  </div>
+</section>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="toon" x="-4%" y="-8%" width="108%" height="120%" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="saturate" values="1.3" result="sat"/><feComponentTransfer in="sat" result="post"><feFuncR type="discrete" tableValues="0 .2 .4 .6 .8 1"/><feFuncG type="discrete" tableValues="0 .2 .4 .6 .8 1"/><feFuncB type="discrete" tableValues="0 .2 .4 .6 .8 1"/></feComponentTransfer><feComposite in="post" in2="sat" operator="arithmetic" k1="0" k2=".6" k3=".4" k4="0" result="toon"/><feMorphology in="SourceAlpha" operator="dilate" radius="2.5" result="d"/><feFlood flood-color="#f6f1e7" result="c"/><feComposite in="c" in2="d" operator="in" result="outline"/><feMerge><feMergeNode in="outline"/><feMergeNode in="toon"/></feMerge></filter></svg>
+<footer id="contact" class="foot" data-sec>
+  <div class="stage" id="stage" aria-hidden="true"><canvas id="smoke"></canvas><img class="bus" id="footBus" src="assets/images/bus-footer.png" alt="" width="2172" height="724" loading="lazy"><div class="mega" id="megaWord">BARRA’S TRANSPORTATION</div></div>
+  <div class="foot-cta"><h3>Need a whole bus for your next trip? <em>Let’s talk.</em></h3><a class="btn" href="#services" data-open="rental">Rent a bus ↗</a></div>
+  <div class="foot-in">
+    <div class="fb"><a class="brand" href="#top"><img src="assets/images/logo.svg" alt="" width="38" height="38"><span><b>Barra's</b><small>Transportation Services</small></span></a><p>Safe and reliable trips, every day.</p><span class="chip">Alabang TSC ⇄ PITX</span></div>
+    <div><h4>Contact us</h4><p>Terminals: Alabang TSC and PITX<br>Phone: 0900 000 0000<br>Email: <span id="emailShow"></span></p></div>
+    <div><h4>Services</h4><p><a href="#services" data-open="rental">Bus rental</a><br><a href="#services" data-open="complaint">Complaints</a><br><a href="#services" data-open="lost">Lost and found</a><br><a href="#services" data-open="feedback">Feedback</a></p></div>
+  </div>
+  <div class="copy"><span>© 2026 Barra's Transportation Services. All rights reserved.</span><a href="#top">Back to top</a></div>
+</footer>
+
+<button class="btt" id="btt" aria-label="Back to top"><svg class="ring" viewBox="0 0 48 48"><circle class="t" cx="24" cy="24" r="20"/><circle class="p" cx="24" cy="24" r="20"/></svg><svg class="ar" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6M12 8v11"/></svg></button>
+<div class="chat">
+  <section class="chat-panel" aria-label="Help">
+    <header class="chat-head"><span>Quick help</span><button type="button" class="chat-x" aria-label="Close">&times;</button></header>
+    <div class="chat-body" aria-live="polite"></div>
+    <div class="chat-chips"></div>
+    <div class="chat-foot"></div>
+  </section>
+  <button type="button" class="chat-fab" aria-expanded="false" aria-label="Help"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/main.js"></script>
+<script src="assets/js/effects.js"></script>
+<script src="assets/js/help.js"></script>
+<script src="assets/js/pickers.js"></script>
+<script src="assets/js/road.js"></script>
+</body>
+</html>
