@@ -1,4 +1,10 @@
 /* Motion and polish: splash, progress bar, smooth scroll, reveals, nav indicator, back to top, lightbox */
+/* always start at the very top on reload (browsers otherwise restore the old scroll position or #hash) */
+if("scrollRestoration" in history)history.scrollRestoration="manual";
+if(location.hash)history.replaceState(null,"",location.pathname+location.search);
+scrollTo(0,0);
+addEventListener("load",()=>scrollTo(0,0));
+addEventListener("pageshow",e=>{if(e.persisted)scrollTo(0,0)});
 (()=>{
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const de=document.documentElement,body=document.body;
@@ -7,7 +13,14 @@ const fine=matchMedia("(hover:hover) and (pointer:fine)").matches;
 
 /* splash -> page ready */
 const ready=()=>{if(body.classList.contains("ready"))return;body.classList.add("ready");const s=$("#splash");s&&s.classList.add("hide")};
-addEventListener("load",()=>setTimeout(ready,reduce?0:1000));
+const spNum=$("#splash .sp-num em"),spBar=$("#splash .sp-bar b");
+let loaded=document.readyState==="complete";addEventListener("load",()=>{loaded=true});
+const spT=reduce?1:1700,sp0=performance.now();
+const spTick=now=>{const p=Math.min(1,(now-sp0)/spT),e=1-Math.pow(1-p,2.2);let v=Math.round(e*100);
+  if(!loaded&&v>99)v=99;
+  if(spNum)spNum.textContent=String(v).padStart(2,"0");if(spBar)spBar.style.transform="scaleX("+v/100+")";
+  if(v<100)requestAnimationFrame(spTick);else setTimeout(ready,reduce?0:350)};
+requestAnimationFrame(spTick);
 setTimeout(ready,3500);
 
 /* text roll on links and buttons */
@@ -74,9 +87,28 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&body.classList.contains("men
 addEventListener("resize",()=>{if(innerWidth>960&&body.classList.contains("menu"))setMenu(false)});
 
 /* scroll: progress bar, back to top ring, nav state and indicator, hero parallax */
-const bar=$("#progress"),btt=$("#btt"),ring=$(".p",btt),nav=$("#nav"),hi=$("#heroImg"),count=$("#count");
+const prog=$("#progress"),btt=$("#btt"),ring=$(".p",btt),nav=$("#nav"),hi=$("#heroImg"),count=$("#count");
 const secs=$$("[data-sec]"),links=$$("#menu a"),ind=$("#menu .ind");
 let idx=-1,tick=false;
+/* wavy progress bar with a location pin at the front */
+const SVGNS="http://www.w3.org/2000/svg";
+let pgW=0,pgLen=0,pgFill,pgPin;
+function pgBuild(){
+  pgW=Math.max(1,Math.round(prog.clientWidth));
+  const mid=6,A=3.2,n=Math.max(2,Math.round(pgW/26)),h=pgW/(2*n);
+  let d=`M0 ${mid}`;
+  for(let k=0;k<2*n;k++){d+=` Q${((k+.5)*h).toFixed(2)} ${mid+(k%2?A*2:-A*2)} ${((k+1)*h).toFixed(2)} ${mid}`}
+  prog.innerHTML=`<svg viewBox="0 0 ${pgW} 12" width="${pgW}" height="12" preserveAspectRatio="none"><defs><linearGradient id="pgGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${pgW}" y2="0"><stop offset="0" stop-color="#f2b705"/><stop offset="1" stop-color="#c8321e"/></linearGradient></defs><path class="pg-track" d="${d}"/><path class="pg-fill" d="${d}"/><g class="pg-pin"><path d="M0 0C-2 -4 -7 -8 -7 -13a7 7 0 1 1 14 0C7 -8 2 -4 0 0z"/><circle cx="0" cy="-13" r="2.6"/></g></svg>`;
+  pgFill=prog.querySelector(".pg-fill");pgPin=prog.querySelector(".pg-pin");
+  pgLen=pgFill.getTotalLength();pgFill.style.strokeDasharray=pgLen
+}
+function pgSet(p){
+  if(prog.clientWidth!==pgW||!pgFill)pgBuild();
+  pgFill.style.strokeDashoffset=(pgLen*(1-p)).toFixed(1);
+  const pt=pgFill.getPointAtLength(pgLen*p);
+  pgPin.setAttribute("transform",`translate(${Math.max(8,Math.min(pgW-8,pt.x)).toFixed(1)} ${pt.y.toFixed(1)})`)
+}
+
 function place(i){
   const l=links.find(a=>a.getAttribute("href")==="#"+secs[i].id);
   links.forEach(a=>a.classList.toggle("on",a===l));
@@ -86,7 +118,7 @@ function place(i){
 function update(){
   tick=false;
   const y=scrollY,m=Math.max(1,de.scrollHeight-innerHeight),p=Math.min(1,y/m);
-  bar.style.transform=`scaleX(${p})`;
+  pgSet(p);
   btt.classList.toggle("show",y>600);ring.style.strokeDashoffset=(125.7*(1-p)).toFixed(1);
   nav.classList.toggle("solid",y>40);
   let i=0;secs.forEach((s,k)=>{if(s.getBoundingClientRect().top<innerHeight*.4)i=k});

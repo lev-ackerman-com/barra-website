@@ -16,3 +16,6 @@ CHANGE BEFORE POSTING
 - Phone and terminals: index.html (search "Contact us")
 - Photos: assets/images/ (keep the same file names)
 - Sample trips: assets/js/main.js
+
+
+python -m http.server 4000

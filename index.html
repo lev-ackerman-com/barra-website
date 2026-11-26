@@ -6,21 +6,30 @@
 <meta name="theme-color" content="#f6f1e7">
 <title>Barra's Transportation Services | Bus Rental, Complaints, Lost & Found, Feedback</title>
 <meta name="description" content="Official website of Barra's Transportation Services. Rent a bus, file a complaint, report a lost item, or send us your feedback.">
-<link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
+<link rel="icon" href="assets/images/logo.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/extras.css">
+<link rel="stylesheet" href="assets/css/map.css">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
-<div id="progress" aria-hidden="true"></div>
-<div id="splash" aria-hidden="true"><img src="assets/images/logo.svg" alt="" width="64" height="64"><span>Barra's Transportation Services</span></div>
+<div id="splash" aria-hidden="true">
+  <div class="sp-panels"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="sp-in">
+    <img src="assets/images/logo.png" alt="" width="96" height="96">
+    <b class="sp-name">Barra's</b>
+    <span class="sp-sub">Transportation Services</span>
+    <div class="sp-bar"><b></b></div>
+    <div class="sp-row"><span>Alabang TSC &#8644; PITX</span><span class="sp-num"><em>00</em>/100</span></div>
+  </div>
+</div>
 
 <header class="nav" id="nav">
-  <a class="brand" href="#top"><img src="assets/images/logo.svg" alt="" width="38" height="38"><span><b>Barra's</b><small>Transportation Services</small></span></a>
+  <a class="brand" href="#top"><img src="assets/images/logo.png" alt="" width="38" height="38"><span><b>Barra's</b><small>Transportation Services</small></span></a>
   <nav id="menu" aria-label="Main">
     <i class="ind" aria-hidden="true"></i>
     <a href="#dashboard">Dashboard</a><a href="#services">Services</a><a href="#how">How it works</a><a href="#gallery">Gallery</a><a href="#faq">Questions</a><a href="#contact">Contact</a>
@@ -35,6 +44,7 @@
     <a class="btn sm" href="#services" data-open="complaint">File a complaint</a>
     <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><i></i><i></i></button>
   </div>
+  <div id="progress" aria-hidden="true"></div>
 </header>
 
 <main>
@@ -86,6 +96,21 @@
     <div class="stat" data-r style="--d:240ms"><b data-count="18">0</b><span>Lost items returned to owners</span></div>
   </div>
   <div class="table" id="trips" data-r></div>
+  <div class="rmap" data-r>
+    <div class="rmap-top">
+      <div>
+        <h3>Where are you on the route?</h3>
+        <p>This is the Alabang TSC &#8644; PITX route. Press the button to see your own location on it, whether you are on the bus or not.</p>
+      </div>
+      <div class="rmap-act">
+        <button class="btn" id="locBtn" type="button">View my location</button>
+        <button class="rmap-fit" id="fitBtn" type="button">Show full route</button>
+      </div>
+    </div>
+    <div class="rmap-stage"><div id="routeMap" role="region" aria-label="Map of the Alabang TSC to PITX route"></div></div>
+    <p class="rmap-status" id="locStatus" role="status" aria-live="polite">Your location is shown only to you and is never saved. When the map is active, right-click and drag (or use two fingers) to tilt and rotate it.</p>
+    <div class="rmap-read" id="locRead" hidden><div><span></span><b></b></div><div><span></span><b></b></div><div><span></span><b></b></div></div>
+  </div>
 </section>
 
 <section id="services" class="wrap" data-sec>
@@ -202,7 +227,7 @@
   <div class="stage" id="stage" aria-hidden="true"><canvas id="smoke"></canvas><img class="bus" id="footBus" src="assets/images/bus-footer.png" alt="" width="2172" height="724" loading="lazy"><div class="mega" id="megaWord">BARRA’S TRANSPORTATION</div></div>
   <div class="foot-cta"><h3>Need a whole bus for your next trip? <em>Let’s talk.</em></h3><a class="btn" href="#services" data-open="rental">Rent a bus ↗</a></div>
   <div class="foot-in">
-    <div class="fb"><a class="brand" href="#top"><img src="assets/images/logo.svg" alt="" width="38" height="38"><span><b>Barra's</b><small>Transportation Services</small></span></a><p>Safe and reliable trips, every day.</p><span class="chip">Alabang TSC ⇄ PITX</span></div>
+    <div class="fb"><a class="brand" href="#top"><img src="assets/images/logo.png" alt="" width="38" height="38"><span><b>Barra's</b><small>Transportation Services</small></span></a><p>Safe and reliable trips, every day.</p><span class="chip">Alabang TSC ⇄ PITX</span></div>
     <div><h4>Contact us</h4><p>Terminals: Alabang TSC and PITX<br>Phone: 0900 000 0000<br>Email: <span id="emailShow"></span></p></div>
     <div><h4>Services</h4><p><a href="#services" data-open="rental">Bus rental</a><br><a href="#services" data-open="complaint">Complaints</a><br><a href="#services" data-open="lost">Lost and found</a><br><a href="#services" data-open="feedback">Feedback</a></p></div>
   </div>
@@ -226,5 +251,6 @@
 <script src="assets/js/help.js"></script>
 <script src="assets/js/pickers.js"></script>
 <script src="assets/js/road.js"></script>
+<script src="assets/js/map.js"></script>
 </body>
 </html>
