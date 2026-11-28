@@ -1,8 +1,8 @@
 /* Data, dashboard, forms. Visual effects live in effects.js */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-{const em=$("#emailShow");em.textContent=CONFIG.email;em.href="mailto:"+CONFIG.email;
+{const em=$("#emailShow");(em.firstElementChild||em).textContent=CONFIG.email;em.href="mailto:"+CONFIG.email;
 /* tap to call: use CONFIG.phone if set, otherwise the number shown (0900... becomes +63900...) */
-const ph=$("#phoneShow");if(CONFIG.phone)ph.textContent=CONFIG.phone;const raw=ph.textContent.replace(/[^\d+]/g,"");ph.href="tel:"+(raw[0]==="0"?"+63"+raw.slice(1):raw)}
+const ph=$("#phoneShow");if(CONFIG.phone)(ph.firstElementChild||ph).textContent=CONFIG.phone;const raw=ph.textContent.replace(/[^\d+]/g,"");ph.href="tel:"+(raw[0]==="0"?"+63"+raw.slice(1):raw)}
 
 /* ---------- Dashboard (sample data: replace or connect to a real source) ---------- */
 const trips=[

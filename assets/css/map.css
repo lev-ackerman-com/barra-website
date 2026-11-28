@@ -118,3 +118,12 @@
 /* Contact: tap to call or email */
 .foot a[href^="tel:"],.foot a[href^="mailto:"]{display:inline;font:inherit;vertical-align:baseline;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:rgba(255,255,255,.5);text-underline-offset:5px;transition:color .2s,text-decoration-color .2s}
 .foot a[href^="tel:"]:hover,.foot a[href^="mailto:"]:hover,.foot a[href^="tel:"]:focus-visible,.foot a[href^="mailto:"]:focus-visible{color:var(--yel);text-decoration-color:var(--yel)}
+
+/* smaller footer bus (the name is scaled in effects.js) and a slightly smaller bus on the left road */
+.stage{--bw:clamp(112px,16vw,196px)}
+@media(max-width:640px){.stage{--bw:96px}}
+:root{--rbw:clamp(32px,calc(var(--F) - 100px),82px)}
+
+/* footer: centered name, and contact rows that keep label and link on one baseline */
+.mega{text-align:center}
+.foot .cr{display:flex;flex-wrap:wrap;align-items:center;gap:0 .4em}

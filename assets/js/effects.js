@@ -153,11 +153,11 @@ if(stage&&word&&cv&&bus8){
   /* two lines (BARRA'S / TRANSPORTATION), split into letters that rise in one by one */
   let li=0;
   word.innerHTML=word.textContent.trim().split(/\s+/).map(w=>'<span class="w"><span class="wi">'+[...w].map(c=>'<span class="l" style="--i:'+(li++)+'">'+c+'</span>').join("")+'</span></span>').join("");
-  /* scale each line so it spans the full width, like a logo block */
+  /* scale each line to a smaller logo block (56% of the width) */
   const lines=$$(".w",word);
   function fit(){
     const cw=stage.clientWidth;if(!cw)return;
-    lines.forEach(w=>{w.style.fontSize="100px";const ww=w.firstChild.getBoundingClientRect().width;if(ww)w.style.fontSize=(100*cw/ww).toFixed(2)+"px"});
+    lines.forEach(w=>{w.style.fontSize="100px";const ww=w.firstChild.getBoundingClientRect().width;if(ww)w.style.fontSize=(100*cw*.56/ww).toFixed(2)+"px"});
   }
   fit();addEventListener("resize",fit);addEventListener("load",fit);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
