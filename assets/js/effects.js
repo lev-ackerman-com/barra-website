@@ -110,7 +110,8 @@ function pgSet(p){
 }
 
 function place(i){
-  const l=links.find(a=>a.getAttribute("href")==="#"+secs[i].id);
+  const sid=secs[i].id==="dashboard"?"top":secs[i].id;   /* Dashboard stays highlighted on the home screen and on Today's trips */
+  const l=links.find(a=>a.getAttribute("href")==="#"+sid);
   links.forEach(a=>a.classList.toggle("on",a===l));
   if(l&&getComputedStyle(ind).display!=="none"){ind.style.opacity=1;ind.style.width=l.offsetWidth+"px";ind.style.transform=`translateX(${l.offsetLeft}px)`}else ind.style.opacity=0;
   count.textContent=String(i+1).padStart(2,"0")+" / "+String(secs.length).padStart(2,"0");
@@ -131,12 +132,9 @@ addEventListener("resize",()=>{idx=-1;update()});
 btt.addEventListener("click",()=>{window.__stopSmooth&&window.__stopSmooth();scrollTo({top:0,behavior:"smooth"})});
 update();
 
-/* card spotlight and magnetic buttons (mouse only) */
+/* card spotlight (mouse only) */
 $$(".card").forEach(c=>c.addEventListener("pointermove",e=>{const r=c.getBoundingClientRect();c.style.setProperty("--mx",e.clientX-r.left+"px");c.style.setProperty("--my",e.clientY-r.top+"px")}));
-if(fine&&!reduce)$$(".btn").forEach(b=>{
-  b.addEventListener("pointermove",e=>{const r=b.getBoundingClientRect();b.style.setProperty("--tx",((e.clientX-r.left-r.width/2)*.16).toFixed(1)+"px");b.style.setProperty("--ty",((e.clientY-r.top-r.height/2)*.26).toFixed(1)+"px")});
-  b.addEventListener("pointerleave",()=>{b.style.setProperty("--tx","0px");b.style.setProperty("--ty","0px")});
-});
+/* buttons no longer move toward the cursor */
 
 /* gallery lightbox */
 const lb=document.createElement("div");lb.className="lb";lb.hidden=true;lb.innerHTML='<button aria-label="Close">&times;</button><img alt="">';body.append(lb);

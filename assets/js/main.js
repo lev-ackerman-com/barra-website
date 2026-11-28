@@ -1,6 +1,8 @@
 /* Data, dashboard, forms. Visual effects live in effects.js */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-$("#emailShow").textContent=CONFIG.email;
+{const em=$("#emailShow");em.textContent=CONFIG.email;em.href="mailto:"+CONFIG.email;
+/* tap to call: use CONFIG.phone if set, otherwise the number shown (0900... becomes +63900...) */
+const ph=$("#phoneShow");if(CONFIG.phone)ph.textContent=CONFIG.phone;const raw=ph.textContent.replace(/[^\d+]/g,"");ph.href="tel:"+(raw[0]==="0"?"+63"+raw.slice(1):raw)}
 
 /* ---------- Dashboard (sample data: replace or connect to a real source) ---------- */
 const trips=[
@@ -57,7 +59,8 @@ function openTab(tab){
 }
 $$("[data-open]").forEach(b=>b.addEventListener("click",e=>{
   e.preventDefault();openTab(b.dataset.open);
-  setTimeout(()=>{window.__stopSmooth&&window.__stopSmooth();panel.scrollIntoView({behavior:"smooth",block:"center"})},60);
+  /* start at the top of the form (the tabs), just under the navbar, so no input is skipped */
+  setTimeout(()=>{window.__stopSmooth&&window.__stopSmooth();let y=0,n=panel;while(n){y+=n.offsetTop;n=n.offsetParent}const nv=$("#nav");scrollTo({top:Math.max(0,y-(nv?nv.offsetHeight:70)-18),behavior:"smooth"})},60);
 }));
 $$("[data-tab]").forEach(b=>b.addEventListener("click",()=>openTab(b.dataset.tab)));
 
