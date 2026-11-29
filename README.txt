@@ -19,3 +19,8 @@ CHANGE BEFORE POSTING
 
 
 python -m http.server 4000
+
+
+# Build 
+npm install
+npm run build
