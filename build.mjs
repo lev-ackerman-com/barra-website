@@ -115,6 +115,14 @@ if (sName) {
   html = html.replace('</head>', `<link rel="stylesheet" href="${sName}">\n</head>`);
 }
 if (/(?:src|href)="assets\/(?:js|css)\//.test(html)) throw new Error('index.html still points to assets/js/ or assets/css/ files. A tag was not recognised.');
+/* head bits the browser tab needs (title, icon, description, theme color): copied into the shell page below */
+const pick = (re) => (html.match(re) || [''])[0];
+const shellHead = [
+  pick(/<title>[\s\S]*?<\/title>/),
+  pick(/<meta\s+name="description"[^>]*>/),
+  pick(/<meta\s+name="theme-color"[^>]*>/),
+  ...[...html.matchAll(/<link\b[^>]*rel="(?:icon|shortcut icon|apple-touch-icon)"[^>]*>/g)].map((m) => m[0])
+].filter(Boolean).join('\n');
 /* HTML minification */
 html = await minify(html, {
   collapseWhitespace: true,
@@ -133,7 +141,7 @@ const packedHtml = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Barra's</title>
+${shellHead || '<title>Barra\'s</title>'}
 </head>
 <body>
 <script>

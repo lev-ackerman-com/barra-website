@@ -52,7 +52,7 @@ fab.addEventListener("click",()=>toggle());
 $(".chat-x",chat).addEventListener("click",()=>toggle(false));
 addEventListener("keydown",e=>{if(e.key==="Escape"&&chat.classList.contains("open"))toggle(false)});
 
-const say=(t,me)=>{const d=document.createElement("div");d.className="cm "+(me?"me":"bot");d.textContent=t;body.appendChild(d);return d};
+const say=(t,me)=>{const d=document.createElement("div");d.className="cm "+(me?"mine":"bot");d.textContent=t;body.appendChild(d);return d};
 const top=el=>{body.scrollTop=Math.max(0,el.offsetTop-12)};
 const formFor=q=>/rent/i.test(q)?"rental":/left|lost/i.test(q)?"lost":/complaint|feedback/i.test(q)?"complaint":"";
 

@@ -72,20 +72,32 @@ if(bus||seat){
   addEventListener("load",()=>setTimeout(()=>$("#services").scrollIntoView({behavior:"smooth"}),1800));
 }
 
-/* ---------- Send to email (FormSubmit) ---------- */
+/* ---------- Send to email (Web3Forms) ---------- */
 $$("form[data-form]").forEach(f=>f.addEventListener("submit",async e=>{
   e.preventDefault();
   const btn=$("button[type=submit]",f),m=$("#msg");
   btn.disabled=true;btn.classList.add("busy");m.className="msg";m.textContent="";
-  const d=new FormData(f);d.append("_captcha","false");d.append("_template","table");
+  /* Plain JSON object so every field reaches the email. Empty optional fields are skipped.
+     "name" and "email" keep their names: Web3Forms uses them as the sender, so Reply goes to the customer. */
+  const LABELS={phone:"Phone",date:"Date",route:"Route",passengers:"Passengers",details:"Details",bus:"Bus number",seat:"Seat number",when:"Date and time of incident",item:"Item",rating:"Rating (stars)",message:"Feedback"};
+  const data={access_key:CONFIG.web3formsKey,from_name:"Barra's Website"};
+  new FormData(f).forEach((v,k)=>{
+    v=String(v).trim();if(!v)return;
+    if(k==="_subject"){data.subject=v;return}
+    data[k==="name"||k==="email"?k:(LABELS[k]||k)]=v;
+  });
   try{
-    const r=await fetch("https://formsubmit.co/ajax/"+encodeURIComponent(CONFIG.email),{method:"POST",headers:{Accept:"application/json"},body:d});
-    if(!r.ok)throw 0;
+    if(!CONFIG.web3formsKey)throw "access key is missing in config.js";
+    const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(data)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.success){console.error("Web3Forms:",r.status,j);throw j.message||("Error "+r.status)}
     f.reset();$$(".f-bus").forEach(i=>i.value=bus||"");$$(".f-seat").forEach(i=>i.value=seat||"");
     m.className="msg ok";m.textContent="Sent. Our team will get back to you soon.";
     toast("Sent. Thank you! Our team will get back to you soon.");
-  }catch{
-    m.className="msg err";m.textContent="We could not send your message. Check your internet connection and try again.";
+  }catch(err){
+    console.error("Send failed:",err);
+    const why=typeof err==="string"?" ("+err+")":"";
+    m.className="msg err";m.textContent="We could not send your message. Check your internet connection and try again."+why;
     toast("Could not send. Please try again.",true);
   }finally{btn.disabled=false;btn.classList.remove("busy")}
 }));
