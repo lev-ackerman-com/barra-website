@@ -64,11 +64,11 @@ $$("[data-open]").forEach(b=>b.addEventListener("click",e=>{
 }));
 $$("[data-tab]").forEach(b=>b.addEventListener("click",()=>openTab(b.dataset.tab)));
 
-/* ---------- Seat QR: ?bus=8524&seat=12 ---------- */
-const q=new URLSearchParams(location.search),bus=q.get("bus"),seat=q.get("seat");
-if(bus||seat){
-  const n=$("#seatNote");n.hidden=false;n.textContent=`Bus ${bus||"?"}${seat?" · Seat "+seat:""}`;
-  $$(".f-bus").forEach(i=>i.value=bus||"");$$(".f-seat").forEach(i=>i.value=seat||"");
+/* ---------- Bus QR: ?bus=8524 (one QR per bus) ---------- */
+const q=new URLSearchParams(location.search),bus=q.get("bus");
+if(bus){
+  const n=$("#seatNote");n.hidden=false;n.textContent=`Bus ${bus}`;
+  $$(".f-bus").forEach(i=>i.value=bus);
   addEventListener("load",()=>setTimeout(()=>$("#services").scrollIntoView({behavior:"smooth"}),1800));
 }
 
@@ -79,7 +79,7 @@ $$("form[data-form]").forEach(f=>f.addEventListener("submit",async e=>{
   btn.disabled=true;btn.classList.add("busy");m.className="msg";m.textContent="";
   /* Plain JSON object so every field reaches the email. Empty optional fields are skipped.
      "name" and "email" keep their names: Web3Forms uses them as the sender, so Reply goes to the customer. */
-  const LABELS={phone:"Phone",date:"Date",route:"Route",passengers:"Passengers",details:"Details",bus:"Bus number",seat:"Seat number",when:"Date and time of incident",item:"Item",rating:"Rating (stars)",message:"Feedback"};
+  const LABELS={phone:"Phone",date:"Date",route:"Route",passengers:"Passengers",details:"Details",bus:"Bus number",when:"Date and time of incident",item:"Item",rating:"Rating (stars)",message:"Feedback"};
   const data={access_key:CONFIG.web3formsKey,from_name:"Barra's Website"};
   new FormData(f).forEach((v,k)=>{
     v=String(v).trim();if(!v)return;
@@ -91,7 +91,7 @@ $$("form[data-form]").forEach(f=>f.addEventListener("submit",async e=>{
     const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(data)});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.success){console.error("Web3Forms:",r.status,j);throw j.message||("Error "+r.status)}
-    f.reset();$$(".f-bus").forEach(i=>i.value=bus||"");$$(".f-seat").forEach(i=>i.value=seat||"");
+    f.reset();$$(".f-bus").forEach(i=>i.value=bus||"");
     m.className="msg ok";m.textContent="Sent. Our team will get back to you soon.";
     toast("Sent. Thank you! Our team will get back to you soon.");
   }catch(err){

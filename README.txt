@@ -8,9 +8,9 @@ MAKE THE EMAIL WORK
 2. Upload the whole folder online (Netlify, GitHub Pages, or the company hosting). Email will not send when the page is opened from your computer.
 3. On the first test submit, FormSubmit sends a confirmation email. Click it once.
 
-SEAT QR CODES
-Make a QR code for: https://your-site.com/?bus=8524&seat=12
-Change the bus and seat per QR. The forms fill in automatically.
+BUS QR CODES (one QR per bus)
+Make a QR code for: https://your-site.com/?bus=8524
+Change the bus number per QR. The forms fill in automatically.
 
 CHANGE BEFORE POSTING
 - Phone and terminals: index.html (search "Contact us")

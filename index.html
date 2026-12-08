@@ -128,7 +128,7 @@
     <form data-form="rental">
       <input type="hidden" name="_subject" value="New request: Bus rental">
       <label>Full name<input placeholder="First and last name" name="name" required autocomplete="name"></label>
-      <label>Phone number<span class="ph"><b>+63</b><input class="ph-in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="9XX XXX XXXX" required><input type="hidden" name="phone"></span></label>
+      <label>Phone number<span class="ph"><b>+63</b><input class="ph-in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="9XX-XXXX-XXX" required><input type="hidden" name="phone"></span></label>
       <label>Email<input placeholder="name@email.com" name="email" type="email" required autocomplete="email"></label>
       <label>Trip date<input name="date" type="date" required></label>
       <label>Pick-up and destination<input placeholder="Where from and where to" name="route" required></label>
@@ -140,13 +140,12 @@
     <form data-form="complaint" hidden>
       <input type="hidden" name="_subject" value="New complaint">
       <label>Bus number (optional)<input name="bus" class="f-bus" placeholder="Any code, e.g. 8524" autocapitalize="characters" autocomplete="off"></label>
-      <label>Seat number (optional)<input name="seat" class="f-seat" placeholder="e.g. 12" autocomplete="off"></label>
       <label>Route (optional)<select name="route"><option value="">Select route</option><option>Alabang TSC to PITX</option><option>PITX to Alabang TSC</option></select></label>
       <label>Date and time of incident<input name="when" type="datetime-local"></label>
       <label class="full">What happened?<textarea placeholder="Tell us what happened" name="details" rows="4" required></textarea></label>
       <label>Name (optional)<input placeholder="First and last name" name="name" autocomplete="name"></label>
       <label>Email (optional)<input placeholder="name@email.com" name="email" type="email" autocomplete="email"></label>
-      <label>Phone number (optional)<span class="ph"><b>+63</b><input class="ph-in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="9XX XXX XXXX"><input type="hidden" name="phone"></span></label>
+      <label>Phone number (optional)<span class="ph"><b>+63</b><input class="ph-in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="9XX-XXXX-XXX"><input type="hidden" name="phone"></span></label>
       <button class="btn" type="submit">Submit complaint</button>
     </form>
 
@@ -154,11 +153,10 @@
       <input type="hidden" name="_subject" value="Lost item report">
       <label>What did you leave behind?<input placeholder="e.g. black backpack" name="item" required></label>
       <label>Bus number (optional)<input name="bus" class="f-bus" placeholder="Any code, e.g. 8524" autocapitalize="characters" autocomplete="off"></label>
-      <label>Seat number (optional)<input name="seat" class="f-seat" placeholder="e.g. 12" autocomplete="off"></label>
       <label>Trip date<input name="date" type="date"></label>
       <label class="full">Description (color, brand, contents)<textarea placeholder="Color, brand, what is inside" name="details" rows="3" required></textarea></label>
       <label>Your name<input placeholder="First and last name" name="name" required autocomplete="name"></label>
-      <label>Phone number<span class="ph"><b>+63</b><input class="ph-in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="9XX XXX XXXX" required><input type="hidden" name="phone"></span></label>
+      <label>Phone number<span class="ph"><b>+63</b><input class="ph-in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="9XX-XXXX-XXX" required><input type="hidden" name="phone"></span></label>
       <label>Email (optional)<input placeholder="name@email.com" name="email" type="email" autocomplete="email"></label>
       <button class="btn" type="submit">Report lost item</button>
     </form>
@@ -169,7 +167,6 @@
         <div class="stars"><input type="radio" name="rating" id="s5" value="5"><label for="s5" title="5 stars">★</label><input type="radio" name="rating" id="s4" value="4"><label for="s4" title="4 stars">★</label><input type="radio" name="rating" id="s3" value="3"><label for="s3" title="3 stars">★</label><input type="radio" name="rating" id="s2" value="2"><label for="s2" title="2 stars">★</label><input type="radio" name="rating" id="s1" value="1"><label for="s1" title="1 star">★</label></div>
       </fieldset>
       <label>Bus number (optional)<input name="bus" class="f-bus" placeholder="Any code, e.g. 8524" autocapitalize="characters" autocomplete="off"></label>
-      <label>Seat number (optional)<input name="seat" class="f-seat" placeholder="e.g. 12" autocomplete="off"></label>
       <label class="full">Your feedback<textarea placeholder="Tell us about your trip" name="message" rows="4" required></textarea></label>
       <button class="btn" type="submit">Send feedback</button>
     </form>
@@ -179,7 +176,7 @@
 
 <section id="how" class="wrap" data-sec>
   <div class="how" data-r>
-    <div><p class="idx">06 / On the bus</p><h2>On the bus <em>right now?</em></h2><p>There is a QR code on every seat. No app to download.</p><div class="tag" aria-hidden="true"><div class="tag-top"><span>Barra's</span><span>Seat tag</span></div><svg class="qr" viewBox="0 0 21 21" fill-rule="evenodd"><path d="M0 0h7v7h-7zM1 1v5h5v-5zM2 2h3v3h-3zM14 0h7v7h-7zM15 1v5h5v-5zM16 2h3v3h-3zM0 14h7v7h-7zM1 15v5h5v-5zM2 16h3v3h-3zM10 0h1v1h-1zM11 0h1v1h-1zM12 0h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM12 1h1v1h-1zM11 2h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM12 3h1v1h-1zM8 4h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM12 7h1v1h-1zM0 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM5 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM20 9h1v1h-1zM0 10h1v1h-1zM2 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM0 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM18 11h1v1h-1zM6 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM18 12h1v1h-1zM20 12h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM18 13h1v1h-1zM19 13h1v1h-1zM10 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM8 15h1v1h-1zM10 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM20 15h1v1h-1zM14 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM20 16h1v1h-1zM8 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM12 18h1v1h-1zM14 18h1v1h-1zM20 18h1v1h-1zM9 19h1v1h-1zM13 19h1v1h-1zM14 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM19 19h1v1h-1zM20 19h1v1h-1zM8 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1z"/></svg><div class="tag-row"><b>Bus 8524</b></div><span class="tag-cta">Scan to send a note</span></div></div>
+    <div><p class="idx">06 / On the bus</p><h2>On the bus <em>right now?</em></h2><p>There is a QR code inside every bus. No app to download.</p><div class="tag" aria-hidden="true"><div class="tag-top"><span>Barra's</span><span>Bus tag</span></div><svg class="qr" viewBox="0 0 21 21" fill-rule="evenodd"><path d="M0 0h7v7h-7zM1 1v5h5v-5zM2 2h3v3h-3zM14 0h7v7h-7zM15 1v5h5v-5zM16 2h3v3h-3zM0 14h7v7h-7zM1 15v5h5v-5zM2 16h3v3h-3zM10 0h1v1h-1zM11 0h1v1h-1zM12 0h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM12 1h1v1h-1zM11 2h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM12 3h1v1h-1zM8 4h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM12 7h1v1h-1zM0 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM5 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM20 9h1v1h-1zM0 10h1v1h-1zM2 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM0 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM18 11h1v1h-1zM6 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM18 12h1v1h-1zM20 12h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM18 13h1v1h-1zM19 13h1v1h-1zM10 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM8 15h1v1h-1zM10 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM20 15h1v1h-1zM14 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM20 16h1v1h-1zM8 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM12 18h1v1h-1zM14 18h1v1h-1zM20 18h1v1h-1zM9 19h1v1h-1zM13 19h1v1h-1zM14 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM19 19h1v1h-1zM20 19h1v1h-1zM8 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1z"/></svg><div class="tag-row"><b>Bus 8524</b></div><span class="tag-cta">Scan to send a note</span></div></div>
     <ol id="steps">
       <i class="spine" aria-hidden="true"><b></b></i>
       <li><b>Scan the QR code</b><span>Use your phone's camera.</span></li>
@@ -214,8 +211,17 @@
   <div class="faq" data-r>
     <div class="qa"><button aria-expanded="false">How do I rent a bus?<i></i></button><div class="ans"><p>Open Bus rental under Services, fill in your trip date, route and number of passengers, then send it. Our team replies with a quotation by email or phone.</p></div></div>
     <div class="qa"><button aria-expanded="false">Where do my complaints and feedback go?<i></i></button><div class="ans"><p>Directly to our team's email. Add the bus number if you know it so we can trace the exact trip.</p></div></div>
-    <div class="qa"><button aria-expanded="false">I left something on the bus. What should I do?<i></i></button><div class="ans"><p>File a lost item report with the bus number, seat, trip date and a clear description. We will check with the terminal and contact you.</p></div></div>
-    <div class="qa"><button aria-expanded="false">Do I need to download an app?<i></i></button><div class="ans"><p>No. Scan the QR code on your seat with your phone camera and the form opens in your browser, with your bus number already filled in.</p></div></div>
+    <div class="qa"><button aria-expanded="false">I left something on the bus. What should I do?<i></i></button><div class="ans"><p>File a lost item report with the bus number, trip date and a clear description. We will check with the terminal and contact you.</p></div></div>
+    <div class="qa"><button aria-expanded="false">Do I need to download an app?<i></i></button><div class="ans"><p>No. Scan the QR code inside the bus with your phone camera and the form opens in your browser, with your bus number already filled in.</p></div></div>
+    <div class="qa"><button aria-expanded="false">Which route do you serve?<i></i></button><div class="ans"><p>We run regular trips between Alabang TSC and PITX, in both directions, every day. You can see the route on the map in the Route map section.</p></div></div>
+    <div class="qa"><button aria-expanded="false">Can I rent a bus for a wedding, school trip or company event?<i></i></button><div class="ans"><p>Yes. Bus rental is for outings, field trips, weddings and company events. Send your trip date, pick-up and destination, and number of passengers through the Bus rental form, and we will send you a quotation.</p></div></div>
+    <div class="qa"><button aria-expanded="false">Do I need the bus number to file a complaint?<i></i></button><div class="ans"><p>No, the bus number is optional. If you can add it, it helps us trace the exact trip.</p></div></div>
+    <div class="qa"><button aria-expanded="false">Can I send a complaint without giving my name?<i></i></button><div class="ans"><p>Yes. Name, email and phone are optional on the complaint form. If you want us to reply to you, please leave an email or a phone number.</p></div></div>
+    <div class="qa"><button aria-expanded="false">How do I send feedback or rate my trip?<i></i></button><div class="ans"><p>Open Feedback under Services, choose your star rating, and write your feedback. Add the bus number if you remember it so we can pass your note to the right crew.</p></div></div>
+    <div class="qa"><button aria-expanded="false">Is my location saved on the route map?<i></i></button><div class="ans"><p>No. Your location is shown only to you and is never saved.</p></div></div>
+    <div class="qa"><button aria-expanded="false">What if the QR code in the bus will not scan?<i></i></button><div class="ans"><p>Open this website, pick the form you need under Services, and fill it in. You can type the bus number yourself, or leave it blank.</p></div></div>
+    <div class="qa"><button aria-expanded="false">How will you contact me about my lost item?<i></i></button><div class="ans"><p>Through the phone number you put in the lost item report, and by email if you added one.</p></div></div>
+    <div class="qa"><button aria-expanded="false">How can I reach you by phone or email?<i></i></button><div class="ans"><p>Our phone number and email are in the Contact us section at the bottom of this page.</p></div></div>
   </div>
 </section>
 </main>
@@ -226,7 +232,7 @@
   <div class="foot-cta"><h3>Need a whole bus for your next trip? <em>Let’s talk.</em></h3><a class="btn" href="#services" data-open="rental">Rent a bus ↗</a></div>
   <div class="foot-in">
     <div class="fb"><a class="brand" href="#top"><img src="assets/images/logo.png" alt="" width="38" height="38"><span><b>Barra's</b><small>Transportation Services</small></span></a><p>Safe and reliable trips, every day.</p><span class="chip">Alabang TSC ⇄ PITX</span></div>
-    <div><h4>Contact us</h4><p><span class="cr"><span class="ck">Terminals:</span><span>Alabang TSC and PITX</span></span><span class="cr"><span class="ck">Phone:</span><a id="phoneShow" href="tel:+639000000000"><span>0900 000 0000</span></a></span><span class="cr"><span class="ck">Email:</span><a id="emailShow" href="mailto:itslevyackerman@gmail.com"><span></span></a></span></p></div>
+    <div><h4>Contact us</h4><p><span class="cr"><span class="ck">Terminals:</span><span>Alabang TSC and PITX</span></span><span class="cr"><span class="ck">Phone:</span><a id="phoneShow" href="tel:+639630180428"><span>+63 963-0180-428</span></a></span><span class="cr"><span class="ck">Email:</span><a id="emailShow" href="mailto:itslevyackerman@gmail.com"><span></span></a></span></p></div>
     <div><h4>Services</h4><p><a href="#services" data-open="rental">Bus rental</a><br><a href="#services" data-open="complaint">Complaints</a><br><a href="#services" data-open="lost">Lost and found</a><br><a href="#services" data-open="feedback">Feedback</a></p></div>
   </div>
   <div class="copy"><span>© 2026 Barra's Transportation Services. All rights reserved.</span><a href="#top">Back to top</a></div>
@@ -238,7 +244,6 @@
     <header class="chat-head"><span>Quick help</span><button type="button" class="chat-x" aria-label="Close">&times;</button></header>
     <div class="chat-body" aria-live="polite"></div>
     <div class="chat-chips"></div>
-    <div class="chat-foot"></div>
   </section>
   <button type="button" class="chat-fab" aria-expanded="false" aria-label="Help"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></button>
 </div>
