@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#f6f1e7">
 <title>Barra's Transportation Services | Bus Rental, Complaints, Lost & Found, Feedback</title>
 <meta name="description" content="Official website of Barra's Transportation Services. Rent a bus, file a complaint, report a lost item, or send us your feedback.">
@@ -166,10 +166,10 @@
         <section class="pcard pc-personal"><header class="pc-h"><span class="pc-i" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><div><h4>Personal information</h4><p class="pc-s">These details fill in every service form for you.</p></div></header>
           <form class="pf" id="fProfile" novalidate>
             <div class="nm2">
-              <label>First name<input name="firstName" autocapitalize="words" autocomplete="given-name" maxlength="28"><span class="fe" data-for="firstName" role="alert"></span></label>
-              <label>Last name<input name="lastName" autocapitalize="words" autocomplete="family-name" maxlength="28"><span class="fe" data-for="lastName" role="alert"></span></label>
+              <label>First name<input name="firstName" autocapitalize="words" autocomplete="given-name" placeholder="First name" maxlength="28"><span class="fe" data-for="firstName" role="alert"></span></label>
+              <label>Last name<input name="lastName" autocapitalize="words" autocomplete="family-name" placeholder="Last name" maxlength="28"><span class="fe" data-for="lastName" role="alert"></span></label>
             </div>
-            <label id="pfUserRow">Username<input name="username" type="text" autocomplete="username" maxlength="20" placeholder="juandelacruz" autocapitalize="none" spellcheck="false"><small class="fh" id="pfUserHint"></small><span class="fe" data-for="username" role="alert"></span></label>
+            <label id="pfUserRow">Username<input name="username" type="text" autocomplete="username" maxlength="20" placeholder="Choose a username" autocapitalize="none" spellcheck="false"><small class="fh" id="pfUserHint"></small><span class="fe" data-for="username" role="alert"></span></label>
             <label>Gmail<input name="email" type="email" readonly tabindex="-1"><small class="fh">Linked to your sign-in, so it cannot be changed.</small></label>
             <label>Phone number<span class="ph"><b>+63</b><input class="ph-in" type="tel" inputmode="tel" autocomplete="tel-national"><input type="hidden" name="phone"></span><span class="fe" data-for="phone" role="alert"></span></label>
             <label>How should we reach you?<select name="contact"><option value="phone">Phone call or text</option><option value="email">Email</option></select></label>
@@ -214,7 +214,7 @@
 
     <form data-form="rental">
       <input type="hidden" name="_subject" value="New request: Bus rental">
-      <label>Full name<input placeholder="First and last name" name="name" required autocomplete="name"></label>
+      <label>Full name<input placeholder="Full name" name="name" required autocomplete="name"></label>
       <label>Phone number<span class="ph"><b>+63</b><input class="ph-in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="9XX-XXXX-XXX" required><input type="hidden" name="phone"></span></label>
       <label>Email<input placeholder="name@email.com" name="email" type="email" required autocomplete="email"></label>
       <label>Trip date<input name="date" type="date" required></label>
@@ -233,7 +233,7 @@
       <label>Date and time of incident<input name="when" type="datetime-local"></label>
       <label>Category<select name="category"><option value="">Select category</option><option>Driver or conductor</option><option>Bus condition</option><option>Schedule or delay</option><option>Safety</option><option>Other</option></select></label>
       <label class="full">What happened?<textarea placeholder="Tell us what happened" name="details" rows="4" required></textarea></label>
-      <label>Name (optional)<input placeholder="First and last name" name="name" autocomplete="name"></label>
+      <label>Name (optional)<input placeholder="Full name" name="name" autocomplete="name"></label>
       <label>Email (optional)<input placeholder="name@email.com" name="email" type="email" autocomplete="email"></label>
       <label>Phone number (optional)<span class="ph"><b>+63</b><input class="ph-in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="9XX-XXXX-XXX"><input type="hidden" name="phone"></span></label>
       <button class="btn" type="submit">Submit complaint</button>
@@ -245,7 +245,7 @@
       <label>Bus number (optional)<input name="bus" class="f-bus" placeholder="Any code, e.g. 8524" autocapitalize="characters" autocomplete="off"></label>
       <label>Trip date<input name="date" type="date"></label>
       <label class="full">Description (color, brand, contents)<textarea placeholder="Color, brand, what is inside" name="details" rows="3" required></textarea></label>
-      <label>Your name<input placeholder="First and last name" name="name" required autocomplete="name"></label>
+      <label>Your name<input placeholder="Full name" name="name" required autocomplete="name"></label>
       <label>Phone number<span class="ph"><b>+63</b><input class="ph-in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="9XX-XXXX-XXX" required><input type="hidden" name="phone"></span></label>
       <label>Email (optional)<input placeholder="name@email.com" name="email" type="email" autocomplete="email"></label>
       <button class="btn" type="submit">Report lost item</button>
@@ -397,8 +397,8 @@
 
       <form id="fSignup" novalidate>
         <div class="nm2">
-          <label>First name<span class="fld"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><input name="firstName" autocapitalize="words" autocomplete="given-name" placeholder="Enter your first name" maxlength="28"></span><span class="fe" data-for="firstName" role="alert"></span></label>
-          <label>Last name<span class="fld"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><input name="lastName" autocapitalize="words" autocomplete="family-name" placeholder="Enter your last name" maxlength="28"></span><span class="fe" data-for="lastName" role="alert"></span></label>
+          <label>First name<span class="fld"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><input name="firstName" autocapitalize="words" autocomplete="given-name" placeholder="First name" maxlength="28"></span><span class="fe" data-for="firstName" role="alert"></span></label>
+          <label>Last name<span class="fld"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><input name="lastName" autocapitalize="words" autocomplete="family-name" placeholder="Last name" maxlength="28"></span><span class="fe" data-for="lastName" role="alert"></span></label>
         </div>
         <label>Username<span class="fld"><svg class="ic" aria-hidden="true"><use href="#i-at"/></svg><input name="username" autocomplete="username" placeholder="Choose a username" maxlength="20" autocapitalize="none" spellcheck="false"></span><small class="fh">3 to 20 letters, numbers, dot or underscore. You can log in with it.</small><span class="fe" data-for="username" role="alert"></span></label>
         <label>Gmail<span class="fld"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><input name="email" type="email" inputmode="email" autocomplete="email" placeholder="Enter your Gmail" maxlength="40" autocapitalize="none" spellcheck="false"></span><span class="fe" data-for="email" role="alert"></span></label>
@@ -519,5 +519,6 @@
 <script src="assets/js/pickers.js"></script>
 <script src="assets/js/road.js"></script>
 <script src="assets/js/map.js"></script>
+<script src="assets/js/mobile.js"></script>
 </body>
 </html>

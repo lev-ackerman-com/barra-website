@@ -136,6 +136,21 @@ async function makeCode(sa, requestType, email) {
   return { code: j.oobCode || new URL(j.oobLink).searchParams.get("oobCode") };
 }
 
+/* tingnan kung may account ang Gmail (Firebase Admin lookup). true / false / null (hindi matiyak) */
+async function userExists(sa, email) {
+  try {
+    const token = await getAccessToken(sa);
+    const r = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${sa.project_id}/accounts:lookup`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + token },
+      body: JSON.stringify({ email: [email] })
+    });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return !!(j && j.users && j.users.length);
+  } catch { return null; }
+}
+
 /* ---------- POST /api/send-reset ---------- */
 async function sendReset(request, env) {
   if (request.method !== "POST") return json({ ok: false }, 405);
@@ -147,14 +162,16 @@ async function sendReset(request, env) {
   try { email = String((await request.json()).email || "").trim().toLowerCase(); } catch { /* wala */ }
   if (!GMAIL.test(email)) return json({ ok: false, error: "email" }, 400);
 
-  /* Parehong sagot kahit walang account (para hindi malaman kung may account o wala) */
   const generic = json({ ok: true });
+  const notRegistered = () => json({ ok: false, error: "not-registered" }, 404);
 
   try {
     const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
+    /* walang account: sabihin nang malinaw na hindi pa registered ang Gmail (walang ipapadalang email) */
+    if ((await userExists(sa, email)) === false) return notRegistered();
     const res = await makeCode(sa, "PASSWORD_RESET", email);
     if (res.error) {
-      if (/EMAIL_NOT_FOUND|USER_NOT_FOUND/.test(res.error)) return generic;   /* walang account: walang ipapadala */
+      if (/NOT_FOUND/.test(res.error)) return notRegistered();
       console.error("sendOobCode", JSON.stringify(res.raw));
       return json({ ok: false, error: "server" }, 502);
     }

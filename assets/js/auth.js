@@ -31,6 +31,7 @@ const sendVerify=async user=>{
 const sendReset=async email=>{
   let r;try{r=await fetch("/api/send-reset",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email})})}
   catch{throw {code:"auth/network-request-failed"}}
+  if(r.status===404)throw {code:"custom/not-registered"};
   if(!r.ok)throw {code:"custom/send-failed"};
 };
 /* ---------- small helpers ---------- */
@@ -105,6 +106,7 @@ const errText=e=>{
     "auth/provider-already-linked":"This account already has a password. Use Change password instead.",
     "auth/credential-already-in-use":"That Gmail is already linked to another account.",
     "auth/popup-blocked":"Your browser blocked the Google window. Allow pop-ups and try again.",
+    "custom/not-registered":"This Gmail is not registered yet. Please sign up first.",
     "custom/send-failed":"We could not send the email right now. Please try again in a moment.",
     "permission-denied":"We could not save that. Please log in again and try once more."
   })[c]||(c&&console.warn("auth error:",c),"Oops, something went wrong on our side. Please try again in a moment.");
@@ -340,8 +342,11 @@ fReset.addEventListener("submit",async e=>{
   if(!GMAIL.test(email)){fe(f,"email",email?MSG_GMAIL:"Please enter your Gmail.");focusFirstBad(f);return}
   if(!needReady(f))return;
   busy(btn,true);
-  try{await sendReset(email);fm(f,"If this Gmail has an account, a reset link is on its way. Check your inbox and spam folder.",true)}
-  catch(x){fm(f,(x&&x.code==="auth/network-request-failed")?errText(x):"We could not send the email right now. Please try again in a moment.")}
+  try{await sendReset(email);fm(f,"Reset link sent. Check your inbox and spam folder.",true)}
+  catch(x){
+    if(x&&x.code==="custom/not-registered"){fe(f,"email","This Gmail is not registered yet. Please sign up first.");focusFirstBad(f)}
+    else fm(f,(x&&x.code==="auth/network-request-failed")?errText(x):"We could not send the email right now. Please try again in a moment.")
+  }
   finally{busy(btn,false)}
 });
 
