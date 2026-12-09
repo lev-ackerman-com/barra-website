@@ -20,8 +20,12 @@ const dlg=$("#authDlg"),authBtn=$("#authBtn"),gate=$("#svGate"),vbox=$("#svVerif
 const fSignup=$("#fSignup"),fLogin=$("#fLogin"),fReset=$("#fReset"),fProfile=$("#fProfile");
 if(!dlg||!fSignup)return;
 
-/* Para sa verify email lang ito (Firebase pa rin ang nagpapadala). Ang password reset ay dumadaan na sa sendReset() sa baba. */
-const ACS=()=>/^https?:$/.test(location.protocol)?{url:location.origin+location.pathname,handleCodeInApp:true}:undefined;
+/* Verify email: Worker (/api/send-verify) na rin ang nagpapadala (hindi na Firebase), ang link ay bumabalik sa mismong website */
+const sendVerify=async user=>{
+  let r;try{r=await fetch("/api/send-verify",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({idToken:await user.getIdToken()})})}
+  catch{throw {code:"auth/network-request-failed"}}
+  if(!r.ok)throw {code:"custom/send-failed"};
+};
 /* Sariling reset email: Worker (/api/send-reset) ang gumagawa ng link at nagpapadala sa SMTP mo */
 const sendReset=async email=>{
   let r;try{r=await fetch("/api/send-reset",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email})})}
@@ -95,6 +99,7 @@ const errText=e=>{
     "auth/provider-already-linked":"This account already has a password. Use Change password instead.",
     "auth/credential-already-in-use":"That Gmail is already linked to another account.",
     "auth/popup-blocked":"Your browser blocked the Google window. Allow pop-ups and try again.",
+    "custom/send-failed":"We could not send the email right now. Please try again in a moment.",
     "permission-denied":"You do not have permission to do that. Please log in again."
   })[c]||("Something went wrong"+(c?" ("+c+")":"")+". Please try again.");
 };
@@ -225,7 +230,7 @@ fSignup.addEventListener("submit",async e=>{
       if(x&&x.code==="permission-denied")fe(f,"username","That username is already taken. Please try another.");else fm(f,errText(x));
       focusFirstBad(f);return;
     }
-    let sent=true;try{await cred.user.sendEmailVerification(ACS())}catch(x){sent=false;console.warn("verify",x)}
+    let sent=true;try{await sendVerify(cred.user)}catch(x){sent=false;console.warn("verify",x)}
     S.signingUp=false;await onUser(auth.currentUser);
     $("#adMail").textContent=email;
     $("#adSentErr").hidden=sent;
@@ -323,7 +328,7 @@ fNewPw.addEventListener("submit",async e=>{
 });
 
 /* Firebase email links: ?mode=resetPassword|verifyEmail&oobCode=...
-   Kailangan itakda sa Firebase console: Authentication > Templates > (Password reset / Email verification) > Customize action URL = link ng website mo. */
+   Ang links ay galing na sa Worker (SITE_URL/?mode=...), hindi na kailangan ang Firebase template. */
 async function handleAction(){
   const q=new URLSearchParams(location.search),mode=q.get("mode"),code=q.get("oobCode");
   if(!mode||!code)return;
@@ -617,7 +622,7 @@ $("#vDone").addEventListener("click",async e=>{
 let cool=0;
 $("#vResend").addEventListener("click",async e=>{
   const b=e.currentTarget;if(Date.now()<cool)return;busy(b,true);
-  try{await auth.currentUser.sendEmailVerification(ACS());toast("Verification email sent. Check your inbox and spam folder.");
+  try{await sendVerify(auth.currentUser);toast("Verification email sent. Check your inbox and spam folder.");
     cool=Date.now()+60000;let n=60;const o="Resend email",iv=setInterval(()=>{n--;b.textContent=n>0?"Resend in "+n+"s":o;if(n<=0){clearInterval(iv);b.disabled=false}},1000);b.disabled=true;b.textContent="Resend in 60s"}
   catch(x){toast(errText(x),true);busy(b,false)}
 });

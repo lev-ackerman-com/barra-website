@@ -9,6 +9,7 @@
     "run_worker_first": ["/api/*"]
   },
   "vars": {
-    "SITE_URL": "https://barra-website.levyproject.workers.dev"
+    "SITE_URL": "https://barra-website.levyproject.workers.dev",
+    "FIREBASE_API_KEY": "AIzaSyC5F6dSt_3G0q4vHNz4BgIsqa5Csr_rdL8"
   }
 }

@@ -1,5 +1,6 @@
-/* Cloudflare Worker: sariling password-reset email ng Barra's
-   POST /api/send-reset   { "email": "name@gmail.com" }
+/* Cloudflare Worker: sariling emails ng Barra's (password reset + verify Gmail)
+   POST /api/send-reset   { "email": "name@gmail.com" }      -> password reset email
+   POST /api/send-verify  { "idToken": "<Firebase ID token>" } -> verify-Gmail email (para sa naka-login na user lang)
    1) kumuha ng Google access token gamit ang Firebase service account (Admin)
    2) gumawa ng password-reset code (Identity Toolkit, parehong ginagamit ng Firebase Admin SDK)
    3) buuin ang link papunta sa MISMONG website mo:  SITE_URL/?mode=resetPassword&oobCode=...
@@ -43,10 +44,10 @@ async function getAccessToken(sa) {
   return j.access_token;
 }
 
-/* ---------- Email design ---------- */
+/* ---------- Email design (iisang design, iba-iba lang ang laman) ---------- */
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-function resetHtml(link, site) {
+function emailHtml({ title, intro, button, note }, link, site) {
   return `<!doctype html><html><body style="margin:0;padding:0;background:#f4ece1;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4ece1;padding:32px 12px;">
 <tr><td align="center">
@@ -55,25 +56,77 @@ function resetHtml(link, site) {
       <img src="${esc(site)}/assets/images/logo-white.png" alt="Barra's" height="36" style="display:block;height:36px;border:0;">
     </td></tr>
     <tr><td style="padding:34px 32px 8px;color:#2a1015;">
-      <h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;color:#2a1015;">Reset your password</h1>
-      <p style="margin:0 0 22px;font-size:15px;line-height:1.6;color:#7b6562;">We got a request to reset the password for your Barra's account. Press the button below to choose a new one.</p>
-      <p style="margin:0 0 26px;"><a href="${esc(link)}" style="display:inline-block;background:#c8321e;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:14px 28px;border-radius:999px;">Choose a new password</a></p>
+      <h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;color:#2a1015;">${esc(title)}</h1>
+      <p style="margin:0 0 22px;font-size:15px;line-height:1.6;color:#7b6562;">${esc(intro)}</p>
+      <p style="margin:0 0 26px;"><a href="${esc(link)}" style="display:inline-block;background:#c8321e;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:14px 28px;border-radius:999px;">${esc(button)}</a></p>
       <p style="margin:0 0 6px;font-size:13px;line-height:1.6;color:#7b6562;">Button not working? Copy and paste this link into your browser:</p>
       <p style="margin:0 0 24px;font-size:12px;line-height:1.5;word-break:break-all;"><a href="${esc(link)}" style="color:#c8321e;">${esc(link)}</a></p>
     </td></tr>
     <tr><td style="padding:0 32px 30px;">
       <div style="border-top:1px solid #e3d3c4;padding-top:18px;font-size:12px;line-height:1.6;color:#7b6562;">
-        This link works once and expires in about an hour. If you did not ask for this, you can ignore this email. Your password will stay the same.
+        ${esc(note)}
       </div>
     </td></tr>
   </table>
 </td></tr></table></body></html>`;
 }
 
-const resetText = (link) =>
-  `Reset your Barra's password\n\nOpen this link to choose a new password:\n${link}\n\nThe link works once and expires in about an hour. If you did not ask for this, ignore this email.`;
+const MAIL = {
+  reset: {
+    subject: "Reset your Barra's password",
+    title: "Reset your password",
+    intro: "We got a request to reset the password for your Barra's account. Press the button below to choose a new one.",
+    button: "Choose a new password",
+    note: "This link works once and expires in about an hour. If you did not ask for this, you can ignore this email. Your password will stay the same.",
+    text: (link) => `Reset your Barra's password\n\nOpen this link to choose a new password:\n${link}\n\nThe link works once and expires in about an hour. If you did not ask for this, ignore this email.`
+  },
+  verify: {
+    subject: "Verify your Gmail for Barra's",
+    title: "Verify your Gmail",
+    intro: "Welcome to Barra's! Press the button below to confirm this Gmail address and finish setting up your account.",
+    button: "Verify my Gmail",
+    note: "If you did not create a Barra's account, you can ignore this email. No account will be activated without this step.",
+    text: (link) => `Verify your Gmail for Barra's\n\nOpen this link to confirm your Gmail and finish setting up your account:\n${link}\n\nIf you did not create a Barra's account, ignore this email.`
+  }
+};
 
-/* ---------- handler ---------- */
+async function sendMail(env, kind, to, link, site) {
+  const m = MAIL[kind];
+  const mailer = await WorkerMailer.connect({
+    host: "smtp.gmail.com",
+    port: 587,
+    secure: false,
+    startTls: true,
+    credentials: { username: env.SMTP_USER, password: env.SMTP_PASS },
+    authType: "plain"
+  });
+  try {
+    await mailer.send({
+      from: { name: "Barra's", email: env.SMTP_USER },
+      to,
+      subject: m.subject,
+      text: m.text(link),
+      html: emailHtml(m, link, site)
+    });
+  } finally {
+    await mailer.close();
+  }
+}
+
+/* gumawa ng oobCode (Firebase Admin, parang generatePasswordResetLink / generateEmailVerificationLink) */
+async function makeCode(sa, requestType, email) {
+  const token = await getAccessToken(sa);
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${sa.project_id}/accounts:sendOobCode`, {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer " + token },
+    body: JSON.stringify({ requestType, email, returnOobLink: true })
+  });
+  const j = await r.json();
+  if (!r.ok) return { error: (j && j.error && j.error.message) || "unknown", raw: j };
+  return { code: j.oobCode || new URL(j.oobLink).searchParams.get("oobCode") };
+}
+
+/* ---------- POST /api/send-reset ---------- */
 async function sendReset(request, env) {
   if (request.method !== "POST") return json({ ok: false }, 405);
   const site = String(env.SITE_URL || "").replace(/\/+$/, "");
@@ -89,38 +142,14 @@ async function sendReset(request, env) {
 
   try {
     const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
-    const token = await getAccessToken(sa);
-    const r = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${sa.project_id}/accounts:sendOobCode`, {
-      method: "POST",
-      headers: { "content-type": "application/json", authorization: "Bearer " + token },
-      body: JSON.stringify({ requestType: "PASSWORD_RESET", email, returnOobLink: true })
-    });
-    const j = await r.json();
-    if (!r.ok) {
-      const m = (j && j.error && j.error.message) || "";
-      if (/EMAIL_NOT_FOUND|USER_NOT_FOUND/.test(m)) return generic;   /* walang account: walang ipapadala */
-      console.error("sendOobCode", JSON.stringify(j));
+    const res = await makeCode(sa, "PASSWORD_RESET", email);
+    if (res.error) {
+      if (/EMAIL_NOT_FOUND|USER_NOT_FOUND/.test(res.error)) return generic;   /* walang account: walang ipapadala */
+      console.error("sendOobCode", JSON.stringify(res.raw));
       return json({ ok: false, error: "server" }, 502);
     }
-    const code = j.oobCode || new URL(j.oobLink).searchParams.get("oobCode");
-    const link = `${site}/?mode=resetPassword&oobCode=${encodeURIComponent(code)}`;
-
-    const mailer = await WorkerMailer.connect({
-      host: "smtp.gmail.com",
-      port: 587,
-      secure: false,
-      startTls: true,
-      credentials: { username: env.SMTP_USER, password: env.SMTP_PASS },
-      authType: "plain"
-    });
-    await mailer.send({
-      from: { name: "Barra's", email: env.SMTP_USER },
-      to: email,
-      subject: "Reset your Barra's password",
-      text: resetText(link),
-      html: resetHtml(link, site)
-    });
-    await mailer.close();
+    const link = `${site}/?mode=resetPassword&oobCode=${encodeURIComponent(res.code)}`;
+    await sendMail(env, "reset", email, link, site);
   } catch (e) {
     console.error("send-reset", e && e.message);
     return json({ ok: false, error: "server" }, 502);
@@ -128,10 +157,56 @@ async function sendReset(request, env) {
   return generic;
 }
 
+/* ---------- POST /api/send-verify ----------
+   Kailangan ng Firebase ID token ng naka-login na user. Ang email na pinapadalhan ay GALING SA TOKEN
+   (hindi sa request), kaya walang makakapagpadala ng verify email sa ibang tao. */
+async function sendVerify(request, env) {
+  if (request.method !== "POST") return json({ ok: false }, 405);
+  const site = String(env.SITE_URL || "").replace(/\/+$/, "");
+  const origin = request.headers.get("origin");
+  if (origin && origin !== site) return json({ ok: false, error: "origin" }, 403);
+
+  let idToken = "";
+  try { idToken = String((await request.json()).idToken || ""); } catch { /* wala */ }
+  if (!idToken) return json({ ok: false, error: "token" }, 400);
+
+  try {
+    /* 1) alamin kung sino ang may-ari ng token (Firebase mismo ang nagva-validate) */
+    const lr = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(env.FIREBASE_API_KEY)}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ idToken })
+    });
+    const lj = await lr.json();
+    const u = lj && lj.users && lj.users[0];
+    if (!lr.ok || !u) return json({ ok: false, error: "token" }, 401);
+    const email = String(u.email || "").toLowerCase();
+    if (!GMAIL.test(email)) return json({ ok: false, error: "email" }, 400);
+    if (u.emailVerified) return json({ ok: true, verified: true });
+
+    /* 2) gumawa ng verify code at buuin ang link papunta sa MISMONG website */
+    const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
+    const res = await makeCode(sa, "VERIFY_EMAIL", email);
+    if (res.error) {
+      console.error("sendOobCode verify", JSON.stringify(res.raw));
+      return json({ ok: false, error: "server" }, 502);
+    }
+    const link = `${site}/?mode=verifyEmail&oobCode=${encodeURIComponent(res.code)}`;
+
+    /* 3) ipadala gamit ang Gmail SMTP */
+    await sendMail(env, "verify", email, link, site);
+  } catch (e) {
+    console.error("send-verify", e && e.message);
+    return json({ ok: false, error: "server" }, 502);
+  }
+  return json({ ok: true });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/send-reset") return sendReset(request, env);
+    if (url.pathname === "/api/send-verify") return sendVerify(request, env);
     return env.ASSETS.fetch(request);
   }
 };
