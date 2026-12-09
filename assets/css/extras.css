@@ -811,7 +811,7 @@ body.page-account #account>.head>p:last-child{max-width:46ch;margin-top:12px;col
   .adlg[data-v="login"] .ad-side{left:calc(100% - var(--pw));border-radius:120px 0 0 90px}
   .sd-top{flex:none}
   .sd-body{flex:1;flex-direction:column;justify-content:flex-end}
-  .adlg:not([data-v="login"]) .sd-signup,.adlg[data-v="login"] .sd-login{display:flex;align-items:flex-start}
+  .adlg:not([data-v="login"]):not([data-v="verify"]) .sd-signup,.adlg[data-v="login"] .sd-login,.adlg[data-v="verify"] .sd-verify{display:flex;align-items:flex-start}
   .sd-body>*{animation:adField .65s var(--ease) backwards}
   .sd-body h4{animation-delay:.3s}.sd-eye{animation-delay:.22s}
   .sd-body li{animation:adField .6s var(--ease) backwards}
@@ -821,7 +821,7 @@ body.page-account #account>.head>p:last-child{max-width:46ch;margin-top:12px;col
   .sd-road{height:74px}
   .sd-road img{height:52px;animation-duration:8s}
   .ad-pane{padding:24px 38px 20px;transition:padding .85s cubic-bezier(.65,0,.35,1)}
-  .adlg[data-v="signup"] .ad-pane{padding-left:calc(var(--pw) + 38px)}
+  .adlg[data-v="signup"] .ad-pane,.adlg[data-v="verify"] .ad-pane{padding-left:calc(var(--pw) + 38px)}
   .adlg[data-v="login"] .ad-pane{padding-right:calc(var(--pw) + 38px)}
   .adlg[data-v="plain"] .ad-pane{padding:26px}
   .adlg:not([data-v="plain"]) .ad-pane::before,.adlg:not([data-v="plain"]) .ad-pane::after{content:"";flex:1 0 0}
@@ -831,8 +831,8 @@ body.page-account #account>.head>p:last-child{max-width:46ch;margin-top:12px;col
   .adlg:not([data-v="plain"]) #adTitle,.adlg:not([data-v="plain"]) .ad-sub{animation:adField .6s .2s var(--ease) both}
   .adlg:not([data-v="plain"]) .ad-sub{animation-delay:.28s;font-size:.92rem}
   .adlg:not([data-v="plain"]) form{margin-top:18px}
-  .adlg[data-v="signup"] .ad-x{background:var(--bg);color:var(--ink);backdrop-filter:none}
-  .adlg[data-v="signup"] .ad-x:hover{background:var(--blush)}
+  .adlg[data-v="signup"] .ad-x,.adlg[data-v="verify"] .ad-x{background:var(--bg);color:var(--ink);backdrop-filter:none}
+  .adlg[data-v="signup"] .ad-x:hover,.adlg[data-v="verify"] .ad-x:hover{background:var(--blush)}
   .adlg[data-v="login"] .ad-x{background:rgba(255,255,255,.18);color:#fff}
 
   /* sign up: dalawang column para kasya, at kapareho ang laki ng dialog ng log in */
@@ -868,3 +868,16 @@ body.page-account #account>.head>p:last-child{max-width:46ch;margin-top:12px;col
 }
 .adlg #adDone .lnk{justify-self:center}
 .adlg #adDone .af-msg{text-align:center}
+/* mobile fixes */
+.adlg .fp{margin:-2px 0 10px;padding:8px 0}
+.adlg .fp+.btn{margin-top:2px}
+.toast{width:max-content;max-width:min(92vw,460px);box-sizing:border-box;text-align:center;line-height:1.4;font-size:.95rem;bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+/* verify window: maliit na buttons magkatabi, at ibang kulay ang Resend */
+.adlg #adDone .ad-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.adlg #adDone .ad-acts .btn{flex:0 1 auto;min-width:140px;padding:11px 24px}
+.adlg .btn.alt{background:var(--paper);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.adlg .btn.alt:hover:not(:disabled){background:var(--blush);box-shadow:none}
+.adlg .btn.alt:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.adlg .btn.alt.busy,.adlg .btn.alt.busy:disabled{background:var(--blush);color:var(--ink);animation:none;opacity:.8}
+.adlg .btn.alt .sp{border-color:rgba(58,23,30,.25);border-top-color:var(--ink)}
+.adlg .btn.alt::before{display:none}

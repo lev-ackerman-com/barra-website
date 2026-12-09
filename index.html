@@ -166,8 +166,8 @@
         <section class="pcard pc-personal"><header class="pc-h"><span class="pc-i" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><div><h4>Personal information</h4><p class="pc-s">These details fill in every service form for you.</p></div></header>
           <form class="pf" id="fProfile" novalidate>
             <div class="nm2">
-              <label>First name<input name="firstName" autocomplete="given-name" maxlength="28"><span class="fe" data-for="firstName" role="alert"></span></label>
-              <label>Last name<input name="lastName" autocomplete="family-name" maxlength="28"><span class="fe" data-for="lastName" role="alert"></span></label>
+              <label>First name<input name="firstName" autocapitalize="words" autocomplete="given-name" maxlength="28"><span class="fe" data-for="firstName" role="alert"></span></label>
+              <label>Last name<input name="lastName" autocapitalize="words" autocomplete="family-name" maxlength="28"><span class="fe" data-for="lastName" role="alert"></span></label>
             </div>
             <label id="pfUserRow">Username<input name="username" type="text" autocomplete="username" maxlength="20" placeholder="juandelacruz" autocapitalize="none" spellcheck="false"><small class="fh" id="pfUserHint"></small><span class="fe" data-for="username" role="alert"></span></label>
             <label>Gmail<input name="email" type="email" readonly tabindex="-1"><small class="fh">Linked to your sign-in, so it cannot be changed.</small></label>
@@ -373,6 +373,11 @@
         <p>Already have an account?</p>
         <button type="button" class="sd-btn" data-adtab="login">Log in</button>
       </div>
+      <div class="sd-body sd-verify">
+        <small class="sd-eye">Almost there</small>
+        <h4>One last step before you start.</h4>
+        <ul><li>Open the link we sent to your Gmail</li><li>Come back here and press I've verified</li><li>Then send requests anytime</li></ul>
+      </div>
       <div class="sd-body sd-login">
         <small class="sd-eye">Welcome back</small>
         <h4>Good to see you again.</h4>
@@ -392,8 +397,8 @@
 
       <form id="fSignup" novalidate>
         <div class="nm2">
-          <label>First name<span class="fld"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><input name="firstName" autocomplete="given-name" placeholder="Enter your first name" maxlength="28"></span><span class="fe" data-for="firstName" role="alert"></span></label>
-          <label>Last name<span class="fld"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><input name="lastName" autocomplete="family-name" placeholder="Enter your last name" maxlength="28"></span><span class="fe" data-for="lastName" role="alert"></span></label>
+          <label>First name<span class="fld"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><input name="firstName" autocapitalize="words" autocomplete="given-name" placeholder="Enter your first name" maxlength="28"></span><span class="fe" data-for="firstName" role="alert"></span></label>
+          <label>Last name<span class="fld"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><input name="lastName" autocapitalize="words" autocomplete="family-name" placeholder="Enter your last name" maxlength="28"></span><span class="fe" data-for="lastName" role="alert"></span></label>
         </div>
         <label>Username<span class="fld"><svg class="ic" aria-hidden="true"><use href="#i-at"/></svg><input name="username" autocomplete="username" placeholder="Choose a username" maxlength="20" autocapitalize="none" spellcheck="false"></span><small class="fh">3 to 20 letters, numbers, dot or underscore. You can log in with it.</small><span class="fe" data-for="username" role="alert"></span></label>
         <label>Gmail<span class="fld"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><input name="email" type="email" inputmode="email" autocomplete="email" placeholder="Enter your Gmail" maxlength="40" autocapitalize="none" spellcheck="false"></span><span class="fe" data-for="email" role="alert"></span></label>
@@ -473,8 +478,10 @@
         <div class="mail-ic" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="8" y="14" width="48" height="36" rx="7"/><path d="m10 19 22 16 22-16"/></svg><i></i><i></i><i></i></div>
         <p class="ad-p">We sent a verification link to <b id="adMail"></b>. Open it in your Gmail, then come back here and press <b>I've verified</b>. Check your spam folder if you cannot find it.</p>
         <p class="af-msg" id="adVMsg" role="alert"></p>
-        <button class="btn" type="button" id="adDoneBtn" data-busy="Checking…">I've verified</button>
-        <button class="btn alt" type="button" id="adResend">Resend email</button>
+        <div class="ad-acts">
+          <button class="btn" type="button" id="adDoneBtn" data-busy="Checking…">I've verified</button>
+          <button class="btn alt" type="button" id="adResend">Resend email</button>
+        </div>
         <button class="lnk" type="button" id="adOut">Log out</button>
       </div>
 

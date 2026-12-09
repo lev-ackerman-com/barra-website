@@ -57,8 +57,13 @@ const busy=(b,on)=>{
 };
 /* shake ang form pag may mali */
 const shake=f=>{if(!f||reduceMotion)return;f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake")};
+/* Gawing Capital ang unang letra ng bawat salita sa pangalan ("juan dela cruz" -> "Juan Dela Cruz"). Hindi binababa ang ibang letra, kaya OK ang "McDonald". */
+const cap=n=>(n||"").replace(/(^|[\s'.-])(\p{L})/gu,(m,p,l)=>p+l.toUpperCase());
 const first=n=>(n||"").trim().split(/\s+/)[0]||"";
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+
+/* pangalan: awtomatikong capital ang unang letra paglipat sa susunod na field */
+$$('input[name="firstName"],input[name="lastName"],form[data-form] input[name="name"]').forEach(i=>{i.setAttribute("autocapitalize","words");i.addEventListener("blur",()=>{if(i.value)i.value=cap(i.value)})});
 
 /* ---------- validation ---------- */
 const GMAIL=/^[a-z0-9]([a-z0-9]|\.(?!\.)){4,28}[a-z0-9]@gmail\.com$/i;   /* 6-30 characters bago ang @gmail.com, walang "+" */
@@ -90,8 +95,8 @@ const errText=e=>{
     "auth/user-disabled":"This account has been disabled. Please contact us.",
     "auth/too-many-requests":"Too many attempts. Please wait a few minutes and try again.",
     "auth/network-request-failed":"No internet connection. Please check it and try again.",
-    "auth/operation-not-allowed":"This sign-in method is not turned on in Firebase yet (Authentication > Sign-in method).",
-    "auth/unauthorized-domain":"This website address is not allowed yet. Add it in Firebase: Authentication > Settings > Authorized domains.",
+    "auth/operation-not-allowed":"This way of logging in is not available right now. Please try another way.",
+    "auth/unauthorized-domain":"We cannot log you in from this web address. Please open our official website and try again.",
     "auth/expired-action-code":"This link has expired. Please ask for a new one.",
     "auth/invalid-action-code":"This link is invalid or was already used. Please ask for a new one.",
     "auth/requires-recent-login":"For your safety, please log in again and then retry.",
@@ -101,12 +106,12 @@ const errText=e=>{
     "auth/credential-already-in-use":"That Gmail is already linked to another account.",
     "auth/popup-blocked":"Your browser blocked the Google window. Allow pop-ups and try again.",
     "custom/send-failed":"We could not send the email right now. Please try again in a moment.",
-    "permission-denied":"You do not have permission to do that. Please log in again."
-  })[c]||("Something went wrong"+(c?" ("+c+")":"")+". Please try again.");
+    "permission-denied":"We could not save that. Please log in again and try once more."
+  })[c]||(c&&console.warn("auth error:",c),"Oops, something went wrong on our side. Please try again in a moment.");
 };
 const needReady=f=>{
   if(configured)return true;
-  const t="Accounts are not set up yet. Add your Firebase config in assets/js/firebase-config.js.";
+  console.warn("Firebase is not configured (assets/js/firebase-config.js).");const t="Log in and sign up are not available right now. Please refresh the page or try again in a little while.";
   f?fm(f,t):toast(t,true);return false;
 };
 
@@ -118,7 +123,7 @@ const SUB={signup:"It only takes a minute. Free for every passenger.",login:"Log
 function show(tab){
   Object.entries(views).forEach(([k,v])=>v.hidden=k!==tab);
   tabsBar.hidden=!(tab==="signup"||tab==="login");
-  dlg.dataset.v={signup:"signup",done:"signup",login:"login",reset:"login",newpw:"login",bad:"login"}[tab]||"plain";
+  dlg.dataset.v={signup:"signup",done:"verify",login:"login",reset:"login",newpw:"login",bad:"login"}[tab]||"plain";
   $$("[data-adtab]",dlg).forEach(b=>{const on=b.dataset.adtab===tab;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
   $("#adTitle").textContent={signup:"Create your account",login:"Welcome back",reset:"Reset your password",done:"Check your Gmail",newpw:"Choose a new password",bad:"Link problem",change:"Change password",delete:"Delete account",setpw:"Set a password"}[tab];
   const g=$(".ad-g",dlg);if(g)g.hidden=!(tab==="signup"||tab==="login");
@@ -192,7 +197,7 @@ dlg.addEventListener("pointerdown",e=>{
 /* ---------- Sign up ---------- */
 fSignup.addEventListener("submit",async e=>{
   e.preventDefault();const f=fSignup,btn=$("button[type=submit]",f);clearForm(f);
-  const fn=f.elements.firstName.value.trim().replace(/\s+/g," "),ln=f.elements.lastName.value.trim().replace(/\s+/g," "),username=f.elements.username.value.trim().toLowerCase(),name=(fn+" "+ln).trim(),email=f.elements.email.value.trim().toLowerCase(),pass=f.elements.password.value,conf=f.elements.confirm.value,phoneIn=$(".ph-in",f),phone=f.elements.phone.value;
+  const fn=cap(f.elements.firstName.value.trim().replace(/\s+/g," ")),ln=cap(f.elements.lastName.value.trim().replace(/\s+/g," ")),username=f.elements.username.value.trim().toLowerCase(),name=(fn+" "+ln).trim(),email=f.elements.email.value.trim().toLowerCase(),pass=f.elements.password.value,conf=f.elements.confirm.value,phoneIn=$(".ph-in",f),phone=f.elements.phone.value;
   let ok=true;
   if(!fn)ok=fe(f,"firstName","Please enter your first name.")&&ok;
   else if(!PART.test(fn))ok=fe(f,"firstName","Use letters only.")&&ok;
@@ -214,7 +219,7 @@ fSignup.addEventListener("submit",async e=>{
   try{
     /* 1) libre ba ang username? (public get lang sa usernames/{username}) */
     try{if((await db.collection("usernames").doc(username).get()).exists){fe(f,"username","That username is already taken. Please try another.");focusFirstBad(f);return}}
-    catch(x){console.warn("username",x);fm(f,"Usernames are not set up yet. Publish the new firestore.rules in Firebase first.");return}
+    catch(x){console.warn("username",x);fm(f,"We could not check that username right now. Please try again in a moment.");return}
     /* 2) gawa ng account */
     const cred=await auth.createUserWithEmailAndPassword(email,pass);
     await cred.user.updateProfile({displayName:name}).catch(()=>{});
@@ -261,7 +266,7 @@ fLogin.addEventListener("submit",async e=>{
     if(!isMail){   /* username -> email */
       let snap;
       try{snap=await db.collection("usernames").doc(id).get()}
-      catch(x){console.warn("username",x);fm(f,"Username login is not ready yet. Please log in with your Gmail for now.");return}
+      catch(x){console.warn("username",x);fm(f,"We could not look up that username right now. Please log in with your Gmail instead.");return}
       if(!snap.exists){fm(f,MSG_BAD);return}
       email=String(snap.data().email||"").toLowerCase();
     }
@@ -657,7 +662,7 @@ $("#adResend").addEventListener("click",e=>resendMail(e.currentTarget));
 $("#adOut").addEventListener("click",()=>{shut();logout()});
 [$("#vOut"),$("#logoutBtn")].forEach(b=>b&&b.addEventListener("click",logout));
 async function logout(){
-  try{await auth.signOut();$$("form[data-form]").forEach(f=>f.reset());S.pending="";toast("You are logged out.");go($("#services"))}
+  try{await auth.signOut();$$("form[data-form]").forEach(f=>f.reset());S.pending="";toast("You have been logged out. See you again!");history.replaceState(null,"",location.pathname+location.search);window.__stopSmooth&&window.__stopSmooth();scrollTo({top:0,behavior:"smooth"})}
   catch(x){toast(errText(x),true)}
 }
 
@@ -691,7 +696,7 @@ function renderProfile(){
 }
 fProfile.addEventListener("submit",async e=>{
   e.preventDefault();const f=fProfile,btn=$("button[type=submit]",f);clearForm(f);
-  const fn=f.elements.firstName.value.trim().replace(/\s+/g," "),ln=f.elements.lastName.value.trim().replace(/\s+/g," "),name=(fn+" "+ln).trim(),claim=!(S.profile&&S.profile.username)&&f.elements.username.value.trim().toLowerCase(),ph=$(".ph-in",f),phone=f.elements.phone.value,contact=f.elements.contact.value==="email"?"email":"phone";let ok=true;
+  const fn=cap(f.elements.firstName.value.trim().replace(/\s+/g," ")),ln=cap(f.elements.lastName.value.trim().replace(/\s+/g," ")),name=(fn+" "+ln).trim(),claim=!(S.profile&&S.profile.username)&&f.elements.username.value.trim().toLowerCase(),ph=$(".ph-in",f),phone=f.elements.phone.value,contact=f.elements.contact.value==="email"?"email":"phone";let ok=true;
   if(!fn)ok=fe(f,"firstName","Please enter your first name.")&&ok;
   else if(!PART.test(fn))ok=fe(f,"firstName","Use letters only.")&&ok;
   if(!ln)ok=fe(f,"lastName","Please enter your last name.")&&ok;
@@ -707,7 +712,7 @@ fProfile.addEventListener("submit",async e=>{
       const b=db.batch();
       b.update(ref,{...data,username:claim});
       b.set(db.collection("usernames").doc(claim),{uid:S.user.uid,email:(S.user.email||"").toLowerCase(),createdAt:TS()});
-      try{await b.commit()}catch(x){if(x&&x.code==="permission-denied"){fe(f,"username","That username is already taken, or the new Firestore rules are not published yet.");focusFirstBad(f);return}throw x}
+      try{await b.commit()}catch(x){if(x&&x.code==="permission-denied"){fe(f,"username","That username is already taken. Please try another.");focusFirstBad(f);return}throw x}
       data.username=claim;
     }else await ref.update(data);
     await auth.currentUser.updateProfile({displayName:name}).catch(()=>{});
