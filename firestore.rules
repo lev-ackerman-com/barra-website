@@ -9,31 +9,48 @@ service cloud.firestore {
         && request.auth.token.email.lower().matches('.*@gmail[.]com');
     }
     // Gmail AND the email link was clicked (email_verified)
-    function isMember() {
+    function isUser() {
       return isGmail() && request.auth.token.email_verified == true;
     }
 
-    // users/{uid}: profile of each member
+    // users/{uid}: profile of each user
     match /users/{uid} {
       allow read: if isGmail() && request.auth.uid == uid;
 
       allow create: if isGmail() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name','email','phone','role','createdAt'])
+        && request.resource.data.keys().hasOnly(['name','firstName','lastName','username','email','phone','role','createdAt'])
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 60
+        && (!('firstName' in request.resource.data) || (request.resource.data.firstName is string
+              && request.resource.data.firstName.size() >= 1 && request.resource.data.firstName.size() <= 28))
+        && (!('lastName' in request.resource.data) || (request.resource.data.lastName is string
+              && request.resource.data.lastName.size() >= 1 && request.resource.data.lastName.size() <= 28))
+        && (!('username' in request.resource.data) || (request.resource.data.username is string
+              && request.resource.data.username.matches('^[a-z0-9][a-z0-9_.]{2,19}$')
+              && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == request.auth.uid))
         && request.resource.data.email.lower() == request.auth.token.email.lower()
         && request.resource.data.phone is string && request.resource.data.phone.size() <= 20
-        && request.resource.data.role == 'member'
+        && request.resource.data.role == 'user'
         && request.resource.data.createdAt == request.time;
 
-      // the member can only change name and phone (not role/email)
-      allow update: if isMember() && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','phone'])
+      // the user can only change name, first/last name, phone and contact preference (not role/email/username)
+      allow update: if isUser() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','firstName','lastName','phone','contact','username'])
+        // username: pwede lang itakda kung wala pa, at dapat kasabay ang usernames/{username} doc
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['username'])
+            || (!('username' in resource.data)
+                && request.resource.data.username is string
+                && request.resource.data.username.matches('^[a-z0-9][a-z0-9_.]{2,19}$')
+                && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == request.auth.uid))
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 60
+        && (!('firstName' in request.resource.data) || (request.resource.data.firstName is string
+              && request.resource.data.firstName.size() >= 1 && request.resource.data.firstName.size() <= 28))
+        && (!('lastName' in request.resource.data) || (request.resource.data.lastName is string
+              && request.resource.data.lastName.size() >= 1 && request.resource.data.lastName.size() <= 28))
         && request.resource.data.phone is string && request.resource.data.phone.size() <= 20;
 
-      // soft delete: the member can only mark their own profile as deleted (the document is kept)
+      // soft delete: the user can only mark their own profile as deleted (the document is kept)
       allow update: if isGmail() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deleted','deletedAt'])
         && request.resource.data.deleted == true
@@ -42,11 +59,27 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // usernames/{username}: username -> email, para makapag-login gamit ang username.
+    // Pwede lang "get" (kailangang alam mo ang exact username). Bawal ang "list", kaya hindi makukuha ang buong listahan.
+    // Isang beses lang magagawa ang bawat username (hindi na mababago o mabubura).
+    match /usernames/{username} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isGmail()
+        && username.matches('^[a-z0-9][a-z0-9_.]{2,19}$')
+        && request.resource.data.keys().hasOnly(['uid','email','createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email.lower() == request.auth.token.email.lower()
+        && request.resource.data.createdAt == request.time
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.username == username;
+      allow update, delete: if false;
+    }
+
     // requests/{id}: rental, complaint, lost, feedback
     match /requests/{id} {
-      allow read: if isMember() && resource.data.uid == request.auth.uid;
+      allow read: if isUser() && resource.data.uid == request.auth.uid;
 
-      allow create: if isMember()
+      allow create: if isUser()
         && request.resource.data.keys().hasOnly(['uid','type','status','name','email','phone','summary','fields','createdAt'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.type in ['rental','complaint','lost','feedback']
@@ -58,14 +91,14 @@ service cloud.firestore {
         && request.resource.data.fields is map && request.resource.data.fields.size() <= 12
         && request.resource.data.createdAt == request.time;
 
-      // the member can only cancel a pending request
-      allow update: if isMember() && resource.data.uid == request.auth.uid
+      // the user can only cancel a pending request
+      allow update: if isUser() && resource.data.uid == request.auth.uid
         && resource.data.status == 'pending'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
         && request.resource.data.status == 'cancelled';
 
-      // the member can only delete a cancelled request
-      allow delete: if isMember() && resource.data.uid == request.auth.uid
+      // the user can only delete a cancelled request
+      allow delete: if isUser() && resource.data.uid == request.auth.uid
         && resource.data.status == 'cancelled';
     }
 

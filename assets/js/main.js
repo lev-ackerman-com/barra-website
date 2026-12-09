@@ -79,7 +79,7 @@ $$("form[data-form]").forEach(f=>f.addEventListener("submit",async e=>{
   btn.disabled=true;btn.classList.add("busy");m.className="msg";m.textContent="";
   /* Plain JSON object so every field reaches the email. Empty optional fields are skipped.
      "name" and "email" keep their names: Web3Forms uses them as the sender, so Reply goes to the customer. */
-  const LABELS={phone:"Phone",date:"Date",route:"Route",passengers:"Passengers",details:"Details",bus:"Bus number",when:"Date and time of incident",item:"Item",rating:"Rating (stars)",message:"Feedback"};
+  const LABELS={phone:"Phone",date:"Date",route:"Route",passengers:"Passengers",details:"Details",bus:"Bus number",when:"Date and time of incident",item:"Item",rating:"Rating (stars)",message:"Feedback",time:"Pick-up time",trip:"Trip type",category:"Category"};
   const data={access_key:CONFIG.web3formsKey,from_name:"Barra's Website"};
   new FormData(f).forEach((v,k)=>{
     v=String(v).trim();if(!v)return;

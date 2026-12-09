@@ -35,9 +35,19 @@ ACCOUNTS (Firebase: Sign up, Log in, My account)
 7. Deploy as usual. Sign up with a Gmail, open the link in the email, then press "I've verified" on the Services section.
 
 DATABASE (Cloud Firestore)
-users/{uid}      name, email, phone, role ("member"), createdAt
+users/{uid}      name, email, phone, role ("user"), createdAt
 requests/{id}    uid, type (rental|complaint|lost|feedback), status (pending|received|done|cancelled),
                  name, email, phone, summary, fields{...form answers}, createdAt
 Passwords are never stored by us: Firebase Authentication stores only a salted hash.
 Gmail-only is enforced in the form AND in firestore.rules (a verified @gmail.com account is required).
-Staff dashboard in the footer is a MOCKUP (not functional).
+After login the user lands on Profile settings. Pages inside the account: Profile settings, Services, My requests (hash #account, #account-services, #account-requests).
+Update firestore.rules in Firebase (role is now "user", profile has an optional "contact" field).
+
+USERNAME LOGIN (bago)
+Sign up: First name, Last name, Username, Gmail, phone (optional), password.
+Log in: pwedeng Username O Gmail.
+users/{uid}            dagdag: firstName, lastName, username  (name = "First Last" pa rin)
+usernames/{username}   uid, email, createdAt   (para malaman ang email kapag username ang ginamit sa login)
+IMPORTANT: i-paste ulit ang buong firestore.rules sa Firebase > Firestore Database > Rules > Publish.
+Hindi gagana ang sign up at username login hangga't hindi napa-publish ang bagong rules.
+Ang mga lumang account (walang username) ay Gmail pa rin ang gamit sa login.

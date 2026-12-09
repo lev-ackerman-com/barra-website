@@ -5,6 +5,7 @@
    - My account: profile (edit) + My requests (read, cancel, delete, filter)
    Password reset / email verify links ay dito na rin binubuksan (hindi na sa firebaseapp.com page).
    Nav dropdown (My account, My requests, Change password, Log out).
+   Sign up: First name + Last name + Username. Log in: Username O Gmail (usernames/{username} -> email lookup sa Firestore).
    Hiwalay na file. Ang main.js ay tatawag lang sa window.Barra.saveRequest(form). */
 (()=>{
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -18,6 +19,9 @@ const dlg=$("#authDlg"),authBtn=$("#authBtn"),gate=$("#svGate"),vbox=$("#svVerif
 const fSignup=$("#fSignup"),fLogin=$("#fLogin"),fReset=$("#fReset"),fProfile=$("#fProfile");
 if(!dlg||!fSignup)return;
 
+/* Firebase hindi pinapayagan ang "Customize action URL" sa project na ito (EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED).
+   Alternatibo: ibigay ang website URL sa bawat email para ibalik ng Firebase ang user dito (may mode at oobCode). */
+const ACS=()=>/^https?:$/.test(location.protocol)?{url:location.origin+location.pathname,handleCodeInApp:true}:undefined;
 /* ---------- small helpers ---------- */
 let tt;
 const toast=(t,err)=>{const e=$("#toast");if(!e)return;e.textContent=t;e.className="toast show"+(err?" err":"");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),5200)};
@@ -29,6 +33,11 @@ const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className
 /* ---------- validation ---------- */
 const GMAIL=/^[a-z0-9]([a-z0-9]|\.(?!\.)){4,28}[a-z0-9]@gmail\.com$/i;   /* 6-30 characters bago ang @gmail.com, walang "+" */
 const NAME=/^\p{L}[\p{L} .'-]{1,59}$/u;
+const PART=/^\p{L}[\p{L} .'-]{0,27}$/u;   /* First name / Last name (1 hanggang 28 characters) */
+const USER=/^[a-z0-9][a-z0-9_.]{2,19}$/;   /* username: 3-20, lowercase, letters/numbers/_/. */
+const MSG_USER="Username must be 3 to 20 characters: letters, numbers, dot or underscore.";
+const MSG_BAD="Incorrect username, email or password.";
+const splitName=n=>{const p=(n||"").trim().split(/\s+/).filter(Boolean);return p.length>1?{f:p.slice(0,-1).join(" "),l:p[p.length-1]}:{f:p[0]||"",l:""}};
 const PW={len:p=>p.length>=8&&p.length<=64,up:p=>/[A-Z]/.test(p),low:p=>/[a-z]/.test(p),num:p=>/\d/.test(p)};
 const pwOk=p=>Object.values(PW).every(f=>f(p));
 const MSG_GMAIL="Please use your Gmail address, like name@gmail.com. Other email providers are not accepted.";
@@ -44,10 +53,10 @@ const errText=e=>{
     "auth/email-already-in-use":"This Gmail is already registered. Please log in instead.",
     "auth/invalid-email":MSG_GMAIL,
     "auth/weak-password":"That password is too weak. Use at least 8 characters with upper and lower case letters and a number.",
-    "auth/invalid-credential":"Incorrect email or password.",
-    "auth/wrong-password":"Incorrect email or password.",
-    "auth/user-not-found":"Incorrect email or password.",
-    "auth/invalid-login-credentials":"Incorrect email or password.",
+    "auth/invalid-credential":MSG_BAD,
+    "auth/wrong-password":MSG_BAD,
+    "auth/user-not-found":MSG_BAD,
+    "auth/invalid-login-credentials":MSG_BAD,
     "auth/user-disabled":"This account has been disabled. Please contact us.",
     "auth/too-many-requests":"Too many attempts. Please wait a few minutes and try again.",
     "auth/network-request-failed":"No internet connection. Please check it and try again.",
@@ -106,10 +115,14 @@ const pwLive=liveRules(fSignup),npLive=liveRules(fNewPw),cpLive=liveRules(fChang
 /* ---------- Sign up ---------- */
 fSignup.addEventListener("submit",async e=>{
   e.preventDefault();const f=fSignup,btn=$("button[type=submit]",f);clearForm(f);
-  const name=f.elements.name.value.trim().replace(/\s+/g," "),email=f.elements.email.value.trim().toLowerCase(),pass=f.elements.password.value,conf=f.elements.confirm.value,phoneIn=$(".ph-in",f),phone=f.elements.phone.value;
+  const fn=f.elements.firstName.value.trim().replace(/\s+/g," "),ln=f.elements.lastName.value.trim().replace(/\s+/g," "),username=f.elements.username.value.trim().toLowerCase(),name=(fn+" "+ln).trim(),email=f.elements.email.value.trim().toLowerCase(),pass=f.elements.password.value,conf=f.elements.confirm.value,phoneIn=$(".ph-in",f),phone=f.elements.phone.value;
   let ok=true;
-  if(!name)ok=fe(f,"name","Please enter your full name.")&&ok;
-  else if(!NAME.test(name))ok=fe(f,"name","Use letters only (2 to 60 characters).")&&ok;
+  if(!fn)ok=fe(f,"firstName","Please enter your first name.")&&ok;
+  else if(!PART.test(fn))ok=fe(f,"firstName","Use letters only.")&&ok;
+  if(!ln)ok=fe(f,"lastName","Please enter your last name.")&&ok;
+  else if(!PART.test(ln))ok=fe(f,"lastName","Use letters only.")&&ok;
+  if(!username)ok=fe(f,"username","Please choose a username.")&&ok;
+  else if(!USER.test(username)||/\.\./.test(username))ok=fe(f,"username",MSG_USER)&&ok;
   if(!email)ok=fe(f,"email","Please enter your Gmail.")&&ok;
   else if(!GMAIL.test(email))ok=fe(f,"email",MSG_GMAIL)&&ok;
   if(phoneIn&&!phoneIn.checkValidity())ok=fe(f,"phone",phoneIn.validationMessage)&&ok;
@@ -122,10 +135,26 @@ fSignup.addEventListener("submit",async e=>{
   if(!needReady(f))return;
   busy(btn,true);S.signingUp=true;
   try{
+    /* 1) libre ba ang username? (public get lang sa usernames/{username}) */
+    try{if((await db.collection("usernames").doc(username).get()).exists){fe(f,"username","That username is already taken. Please try another.");focusFirstBad(f);return}}
+    catch(x){console.warn("username",x);fm(f,"Usernames are not set up yet. Publish the new firestore.rules in Firebase first.");return}
+    /* 2) gawa ng account */
     const cred=await auth.createUserWithEmailAndPassword(email,pass);
     await cred.user.updateProfile({displayName:name}).catch(()=>{});
-    try{await createProfile(cred.user,{name,phone})}catch(x){console.warn("profile",x)}
-    let sent=true;try{await cred.user.sendEmailVerification()}catch(x){sent=false;console.warn("verify",x)}
+    /* 3) profile + username sa isang batch (sabay o wala) */
+    try{
+      const b=db.batch();
+      b.set(db.collection("users").doc(cred.user.uid),{name:name.slice(0,60),firstName:fn,lastName:ln,username,email,phone:phone||"",role:"user",createdAt:TS()});
+      b.set(db.collection("usernames").doc(username),{uid:cred.user.uid,email,createdAt:TS()});
+      await b.commit();
+    }catch(x){
+      console.warn("profile",x);
+      await cred.user.delete().catch(()=>{});   /* huwag iwan ang account na walang profile/username */
+      S.signingUp=false;await onUser(auth.currentUser);
+      if(x&&x.code==="permission-denied")fe(f,"username","That username is already taken. Please try another.");else fm(f,errText(x));
+      focusFirstBad(f);return;
+    }
+    let sent=true;try{await cred.user.sendEmailVerification(ACS())}catch(x){sent=false;console.warn("verify",x)}
     S.signingUp=false;await onUser(auth.currentUser);
     $("#adMail").textContent=email;
     $("#adSentErr").hidden=sent;
@@ -136,19 +165,28 @@ fSignup.addEventListener("submit",async e=>{
     focusFirstBad(f);
   }finally{S.signingUp=false;busy(btn,false)}
 });
-$("#adDoneBtn").addEventListener("click",()=>{dlg.close();setTimeout(()=>go(S.state==="in"?$("#svApp"):vbox),150)});
+$("#adDoneBtn").addEventListener("click",()=>{dlg.close();setTimeout(()=>S.state==="in"?openAccount("profile"):go(vbox),150)});
 
 /* ---------- Log in ---------- */
 fLogin.addEventListener("submit",async e=>{
   e.preventDefault();const f=fLogin,btn=$("button[type=submit]",f);clearForm(f);
-  const email=f.elements.email.value.trim().toLowerCase(),pass=f.elements.password.value;let ok=true;
-  if(!email)ok=fe(f,"email","Please enter your Gmail.")&&ok;
-  else if(!GMAIL.test(email))ok=fe(f,"email",MSG_GMAIL)&&ok;
+  const id=f.elements.login.value.trim().toLowerCase().replace(/^@/,""),pass=f.elements.password.value,isMail=id.includes("@");let ok=true;
+  if(!id)ok=fe(f,"login","Please enter your username or Gmail.")&&ok;
+  else if(isMail&&!GMAIL.test(id))ok=fe(f,"login",MSG_GMAIL)&&ok;
+  else if(!isMail&&!USER.test(id))ok=fe(f,"login","Enter your username, or your Gmail like name@gmail.com.")&&ok;
   if(!pass)ok=fe(f,"password","Please enter your password.")&&ok;
   if(!ok){focusFirstBad(f);return}
   if(!needReady(f))return;
   busy(btn,true);
   try{
+    let email=id;
+    if(!isMail){   /* username -> email */
+      let snap;
+      try{snap=await db.collection("usernames").doc(id).get()}
+      catch(x){console.warn("username",x);fm(f,"Username login is not ready yet. Please log in with your Gmail for now.");return}
+      if(!snap.exists){fm(f,MSG_BAD);return}
+      email=String(snap.data().email||"").toLowerCase();
+    }
     await auth.signInWithEmailAndPassword(email,pass);
     f.reset();dlg.close();
   }catch(x){fm(f,errText(x))}
@@ -171,7 +209,7 @@ fReset.addEventListener("submit",async e=>{
   if(!GMAIL.test(email)){fe(f,"email",email?MSG_GMAIL:"Please enter your Gmail.");focusFirstBad(f);return}
   if(!needReady(f))return;
   busy(btn,true);
-  try{await auth.sendPasswordResetEmail(email);fm(f,"If this Gmail has an account, a reset link is on its way. Check your inbox and spam folder.",true)}
+  try{await auth.sendPasswordResetEmail(email,ACS());fm(f,"If this Gmail has an account, a reset link is on its way. Check your inbox and spam folder.",true)}
   catch(x){/* hindi sinasabi kung may account o wala */fm(f,(x&&x.code==="auth/network-request-failed")?errText(x):"If this Gmail has an account, a reset link is on its way. Check your inbox and spam folder.",!(x&&x.code==="auth/network-request-failed"))}
   finally{busy(btn,false)}
 });
@@ -194,7 +232,7 @@ fNewPw.addEventListener("submit",async e=>{
     const mail=resetMail;actionCode="";resetMail="";f.reset();npLive();
     if(auth.currentUser)await auth.signOut().catch(()=>{});
     openAuth("login","Password updated. Log in with your new password.");
-    fLogin.elements.email.value=mail;setTimeout(()=>fLogin.elements.password.focus(),120);
+    fLogin.elements.login.value=mail;setTimeout(()=>fLogin.elements.password.focus(),120);
   }catch(x){
     const c=(x&&x.code)||"";
     if(c==="auth/expired-action-code"||c==="auth/invalid-action-code")badLink(errText(x));
@@ -223,7 +261,7 @@ async function handleAction(){
       await auth.applyActionCode(code);
       if(auth.currentUser){
         await auth.currentUser.reload();await auth.currentUser.getIdToken(true);await onUser(auth.currentUser);
-        toast("Gmail verified. Welcome!");go($("#svApp"))
+        toast("Gmail verified. Welcome!");openAccount("services")
       }else openAuth("login","Your Gmail is verified. Log in to continue.");
     }catch(x){toast(errText(x),true)}
   }
@@ -292,7 +330,7 @@ $("#delBtn").addEventListener("click",openDelete);
 
 const sendLink=async(b,f)=>{
   busy(b,true);
-  try{await auth.sendPasswordResetEmail(auth.currentUser.email);fm(f,"We sent a link to "+auth.currentUser.email+". Open it to set a new password.",true)}
+  try{await auth.sendPasswordResetEmail(auth.currentUser.email,ACS());fm(f,"We sent a link to "+auth.currentUser.email+". Open it to set a new password.",true)}
   catch(x){fm(f,errText(x))}finally{busy(b,false)}
 };
 $("#cpForgot").addEventListener("click",e=>sendLink(e.currentTarget,fChange));
@@ -327,7 +365,7 @@ function refreshPwLabels(){
 
 /* ---------- Profile in Firestore ---------- */
 const TS=()=>firebase.firestore.FieldValue.serverTimestamp();
-const createProfile=(u,x)=>db.collection("users").doc(u.uid).set({name:(x.name||u.displayName||(u.email||"").split("@")[0]).slice(0,60),email:(u.email||"").toLowerCase(),phone:x.phone||"",role:"member",createdAt:TS()});
+const createProfile=(u,x)=>{const name=(x.name||u.displayName||(u.email||"").split("@")[0]).slice(0,60),n=splitName(name);const d={name,email:(u.email||"").toLowerCase(),phone:x.phone||"",role:"user",createdAt:TS()};if(n.f&&n.l){d.firstName=n.f.slice(0,28);d.lastName=n.l.slice(0,28)}return db.collection("users").doc(u.uid).set(d)};
 async function loadProfile(u){
   const ref=db.collection("users").doc(u.uid),s=await ref.get();
   if(!s.exists){await createProfile(u,{});S.profile=(await ref.get()).data()}else S.profile=s.data();
@@ -348,45 +386,102 @@ function setState(st){
   S.state=st;root.dataset.auth=st;
   const out=st==="out"||st==="loading";
   gate.hidden=true;vbox.hidden=st!=="unverified";app.hidden=st!=="in";
-  if(st==="in"&&location.hash==="#account")body.classList.add("page-account");
-  if(st!=="in")body.classList.remove("page-account");
+  if(st==="in"&&!S.landed){S.landed=1;const qb=new URLSearchParams(location.search).get("bus");history.replaceState(null,"",location.pathname+location.search+(qb?"#account-services":/^#account/.test(location.hash)?location.hash:"#account"));body.classList.add("page-account")}
+  if(st!=="in"){S.landed=0;body.classList.remove("page-account")}
   acct.hidden=!(st==="in"&&body.classList.contains("page-account"));
   const name=(S.profile&&S.profile.name)||(S.user&&S.user.displayName)||"";
-  authBtn.textContent=out?"Log in":(first(name)?"Hi, "+first(name):"My account");
+  const fnm=(S.profile&&S.profile.firstName)||first(name);
+  authBtn.textContent=out?"Log in":(fnm?"Hi, "+fnm:"My account");
   authBtn.classList.toggle("in",!out);
   umSet(false);
   $("#umName").textContent=name||"My account";$("#umMail").textContent=(S.user&&S.user.email)||"";
-  $$("[data-um=account],[data-um=requests]",umPop).forEach(b=>b.hidden=st!=="in");
+  $$("[data-um=account],[data-um=services],[data-um=requests]",umPop).forEach(b=>b.hidden=st!=="in");
   $("[data-um=verify]",umPop).hidden=st!=="unverified";
   refreshPwLabels();
   if(st==="unverified")$("#vMail").textContent=S.user.email;
-  if(st==="in"){renderProfile();fill();renderReqs();
+  if(st==="in"){renderProfile();fill();renderReqs();portalView();
     if(S.pending){const t=S.pending;S.pending="";setTimeout(()=>{const c=$('.card[data-open="'+t+'"]');c&&c.click()},250)}}
 }
-/* ---------- My account = sariling page (ibang screen, hindi kasama ang home sections) ---------- */
+/* ---------- My account = sariling portal (Profile settings / Services / My requests) ---------- */
+const HASH={profile:"#account",services:"#account-services",requests:"#account-requests"};
+const pvName=()=>location.hash==="#account-services"?"services":location.hash==="#account-requests"?"requests":"profile";
+const PVT={profile:"My account / Profile settings",services:"My account / Services",requests:"My account / My requests"};
+function portalView(){
+  const v=pvName();
+  $$("[data-pvp]").forEach(p=>p.hidden=p.dataset.pvp!==v);
+  $$("#ptabs [data-pv]").forEach(b=>{const on=b.dataset.pv===v;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
+  $("#acIdx").textContent=PVT[v];
+  const qb=new URLSearchParams(location.search).get("bus"),sb=$("#svBus");if(sb){sb.hidden=!qb;sb.textContent=qb?"Bus "+qb+" detected from the QR code. It will be filled in for you.":""}
+}
+/* mobile scroll bug fix: the burger menu / dialogs lock page scroll with body.menu / body.lock.
+   Opening My account from the menu never cleared them, so the page stayed frozen. */
+function unlockScroll(){
+  body.classList.remove("menu");
+  if(!document.querySelector("dialog[open]"))body.classList.remove("lock");
+  const b=$("#burger");if(b){b.setAttribute("aria-expanded","false");b.setAttribute("aria-label","Open menu")}
+}
 function showAccount(on){
+  unlockScroll();
   body.classList.toggle("page-account",on);
   acct.hidden=!(on&&S.state==="in");
   if(on){window.__stopSmooth&&window.__stopSmooth();scrollTo(0,0)}
   else{
-    if(location.hash==="#account")history.replaceState(null,"",location.pathname+location.search);
-    requestAnimationFrame(()=>dispatchEvent(new Event("resize")));   /* para ma-resize ulit ang mapa at road */
+    if(/^#account/.test(location.hash))history.replaceState(null,"",location.pathname+location.search);
+    requestAnimationFrame(()=>dispatchEvent(new Event("resize")));
   }
 }
-function openAccount(sec){
+function openAccount(v){
   if(S.state!=="in")return;
-  if(location.hash!=="#account")history.pushState(null,"","#account");
-  showAccount(true);
-  if(sec)setTimeout(()=>go($(sec)),60);
+  const h=HASH[v||"profile"]||"#account";
+  if(location.hash!==h)history.pushState(null,"",h);
+  unlockScroll();showAccount(true);portalView();scrollTo(0,0);
 }
-addEventListener("hashchange",()=>{if(location.hash==="#account"){if(S.state==="in")showAccount(true)}else if(body.classList.contains("page-account"))showAccount(false)});
-/* kahit anong link papunta sa ibang section: lumabas muna sa account page */
+addEventListener("pageshow",()=>{if(body.classList.contains("page-account"))unlockScroll()});
+addEventListener("hashchange",()=>{if(/^#account/.test(location.hash)){if(S.state==="in"){showAccount(true);portalView()}}else if(body.classList.contains("page-account"))showAccount(false)});
+$$("#ptabs [data-pv]").forEach(b=>b.addEventListener("click",()=>openAccount(b.dataset.pv)));
+document.addEventListener("click",e=>{const g=e.target.closest("[data-goto]");if(g){e.preventDefault();openAccount(g.dataset.goto)}});
 document.addEventListener("click",e=>{
   if(!body.classList.contains("page-account"))return;
   const a=e.target.closest('a[href^="#"]');if(!a)return;
-  const h=a.getAttribute("href");if(h==="#account"||h.length<2)return;
+  const h=a.getAttribute("href");if(/^#account/.test(h)||h.length<2)return;
   if(h==="#top"||document.querySelector(h)&&!acct.contains(document.querySelector(h)))showAccount(false);
 },true);
+
+/* ---------- Services page: detailed guide per service ---------- */
+const SVC={
+  rental:{b:["Trip date and pick-up time","Pick-up point and destination","Number of passengers","Trip type (outing, school trip, wedding, company event)"],n:["Our team reviews your trip details.","We contact you by phone or email with a quotation.","Confirm the quotation and the bus is reserved for your date."]},
+  complaint:{b:["Bus number (found inside the bus, optional)","Route, date and time of the incident","A clear description of what happened"],n:["Your complaint goes straight to our team.","We trace the trip using the bus number and time.","The status changes to Received, then Done. You can follow it in My requests."]},
+  lost:{b:["What you left behind, with color and brand","Bus number and trip date if you remember","A phone number where we can reach you"],n:["We check with the terminal for the item.","If we find it, we contact you with pick-up details.","The status changes to Done once it is settled."]},
+  feedback:{b:["Your star rating for the trip","Bus number if you remember it","What went well, or what we can improve"],n:["Your note is sent to our team.","We pass it to the right crew.","Thank you. Feedback helps us improve every trip."]}
+};
+const li=a=>a.map(t=>"<li>"+t+"</li>").join("");
+function svInfo(t){const s=SVC[t],i=$("#svInfo");if(!s||!i)return;i.innerHTML="<div><h4>Have these ready</h4><ul>"+li(s.b)+"</ul></div><div><h4>What happens next</h4><ol>"+li(s.n)+"</ol></div>"}
+function openSvc(tab){
+  const p=$("#panel");if(!p)return;
+  p.hidden=false;
+  $$("[data-form]").forEach(f=>f.hidden=f.dataset.form!==tab);
+  $$("[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+  $$(".svc").forEach(c=>c.classList.toggle("on",c.dataset.open===tab));
+  $("#msg").textContent="";svInfo(tab);fill();
+  setTimeout(()=>go(p),80);
+}
+$$("[data-tab]").forEach(b=>b.addEventListener("click",()=>{svInfo(b.dataset.tab);$$(".svc").forEach(c=>c.classList.toggle("on",c.dataset.open===b.dataset.tab))}));
+/* naka-login: lahat ng "Rent a bus" / service buttons ay papunta sa Services page */
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-open]");if(!t||S.state!=="in")return;
+  e.preventDefault();e.stopImmediatePropagation();
+  openAccount("services");openSvc(t.dataset.open);
+},true);
+
+function renderPortal(){
+  const n=S.reqs.length;
+  $("#stTotal").textContent=n;
+  $("#stPending").textContent=S.reqs.filter(r=>r.status==="pending").length;
+  $("#stDone").textContent=S.reqs.filter(r=>r.status==="done").length;
+  const mini=r=>{const x=el("li","mini");x.append(el("span","rq-tag",TYPES[r.type]||r.type),el("span","mini-s",cut(r.summary,70)),el("span","rq-st rq-st-"+r.status,STATUS[r.status]||r.status));return x};
+  const fillList=(id,rows)=>{const u=$(id);if(u)u.replaceChildren(...(rows.length?rows.map(mini):[el("li","req-empty","No requests yet.")]))};
+  fillList("#lastReq",S.reqs.slice(0,1));fillList("#recentReqs",S.reqs.slice(0,3));
+}
 
 /* ---------- Nav dropdown (pag naka-login, pindutin ang pangalan) ---------- */
 const um=$("#userMenu"),umPop=$("#umPop"),umItems=()=>$$("[role=menuitem]",umPop).filter(b=>!b.hidden);
@@ -411,8 +506,9 @@ umPop.addEventListener("click",e=>{
   const b=e.target.closest("[data-um]");if(!b)return;
   umSet(false);
   const a=b.dataset.um;
-  if(a==="account")openAccount();
-  else if(a==="requests")openAccount("#myReqs");
+  if(a==="account")openAccount("profile");
+  else if(a==="services")openAccount("services");
+  else if(a==="requests")openAccount("requests");
   else if(a==="verify")go(vbox);
   else if(a==="password")openChange();
   else if(a==="logout")logout();
@@ -432,14 +528,14 @@ document.addEventListener("click",e=>{
 $("#vDone").addEventListener("click",async e=>{
   const b=e.currentTarget;busy(b,true);
   try{await auth.currentUser.reload();await auth.currentUser.getIdToken(true);
-    if(auth.currentUser.emailVerified){await onUser(auth.currentUser);toast("Gmail verified. Welcome!");go($("#svApp"))}
+    if(auth.currentUser.emailVerified){await onUser(auth.currentUser);toast("Gmail verified. Welcome!");openAccount("services")}
     else toast("Not verified yet. Open the link we sent to your Gmail first.",true)}
   catch(x){toast(errText(x),true)}finally{busy(b,false)}
 });
 let cool=0;
 $("#vResend").addEventListener("click",async e=>{
   const b=e.currentTarget;if(Date.now()<cool)return;busy(b,true);
-  try{await auth.currentUser.sendEmailVerification();toast("Verification email sent. Check your inbox and spam folder.");
+  try{await auth.currentUser.sendEmailVerification(ACS());toast("Verification email sent. Check your inbox and spam folder.");
     cool=Date.now()+60000;let n=60;const o="Resend email",iv=setInterval(()=>{n--;b.textContent=n>0?"Resend in "+n+"s":o;if(n<=0){clearInterval(iv);b.disabled=false}},1000);b.disabled=true;b.textContent="Resend in 60s"}
   catch(x){toast(errText(x),true);busy(b,false)}
 });
@@ -464,24 +560,42 @@ $$("form[data-form]").forEach(f=>f.addEventListener("reset",()=>setTimeout(fill,
 /* ---------- My account: profile ---------- */
 function renderProfile(){
   const p=S.profile||{},n=p.name||"";
-  $("#acName").textContent=first(n)||"there";
+  $("#acName").textContent=p.firstName||first(n)||"there";
   $("#acAv").textContent=(n.trim()[0]||"B").toUpperCase();
-  fProfile.elements.name.value=n;fProfile.elements.email.value=(S.user&&S.user.email)||"";
+  const sp=splitName(n);fProfile.elements.firstName.value=p.firstName||sp.f;fProfile.elements.lastName.value=p.lastName||sp.l;
+  fProfile.elements.email.value=(S.user&&S.user.email)||"";
+  const un=fProfile.elements.username;un.value=p.username||"";un.readOnly=!!p.username;un.tabIndex=p.username?-1:0;
+  $("#pfUserHint").textContent=p.username?"Your username cannot be changed.":"Choose a username so you can log in with it. You can set it only once.";
+  const su=$("#secUser");if(su)su.textContent=p.username||"Not set yet";
   const ph=$(".ph-in",fProfile);ph.value=(p.phone||"").replace(/^\+63\s*/,"");ph.dispatchEvent(new Event("input",{bubbles:true}));
   const d=p.createdAt&&p.createdAt.toDate?p.createdAt.toDate():null;
+  const m=$("#secMail");if(m){m.textContent=(S.user&&S.user.email)||"";$("#secVer").textContent=S.user&&S.user.emailVerified?"Verified":"Not verified";$("#secWay").textContent=hasPassword()&&S.user.providerData.some(p=>p.providerId==="google.com")?"Google and password":S.user&&S.user.providerData.some(p=>p.providerId==="google.com")?"Google":"Gmail and password"}
+  fProfile.elements.contact.value=p.contact||"phone";
   $("#acSince").textContent=d?d.toLocaleDateString("en-PH",{year:"numeric",month:"long",day:"numeric"}):"Today";
 }
 fProfile.addEventListener("submit",async e=>{
   e.preventDefault();const f=fProfile,btn=$("button[type=submit]",f);clearForm(f);
-  const name=f.elements.name.value.trim().replace(/\s+/g," "),ph=$(".ph-in",f),phone=f.elements.phone.value;let ok=true;
-  if(!NAME.test(name))ok=fe(f,"name","Use letters only (2 to 60 characters).")&&ok;
+  const fn=f.elements.firstName.value.trim().replace(/\s+/g," "),ln=f.elements.lastName.value.trim().replace(/\s+/g," "),name=(fn+" "+ln).trim(),claim=!(S.profile&&S.profile.username)&&f.elements.username.value.trim().toLowerCase(),ph=$(".ph-in",f),phone=f.elements.phone.value,contact=f.elements.contact.value==="email"?"email":"phone";let ok=true;
+  if(!fn)ok=fe(f,"firstName","Please enter your first name.")&&ok;
+  else if(!PART.test(fn))ok=fe(f,"firstName","Use letters only.")&&ok;
+  if(!ln)ok=fe(f,"lastName","Please enter your last name.")&&ok;
+  else if(!PART.test(ln))ok=fe(f,"lastName","Use letters only.")&&ok;
+  if(claim&&(!USER.test(claim)||/\.\./.test(claim)))ok=fe(f,"username",MSG_USER)&&ok;
   if(!ph.checkValidity())ok=fe(f,"phone",ph.validationMessage)&&ok;
   if(!ok){focusFirstBad(f);return}
   busy(btn,true);
   try{
-    await db.collection("users").doc(S.user.uid).update({name,phone});
+    const ref=db.collection("users").doc(S.user.uid),data={name,firstName:fn,lastName:ln,phone,contact};
+    if(claim){
+      if((await db.collection("usernames").doc(claim).get()).exists){fe(f,"username","That username is already taken. Please try another.");focusFirstBad(f);return}
+      const b=db.batch();
+      b.update(ref,{...data,username:claim});
+      b.set(db.collection("usernames").doc(claim),{uid:S.user.uid,email:(S.user.email||"").toLowerCase(),createdAt:TS()});
+      try{await b.commit()}catch(x){if(x&&x.code==="permission-denied"){fe(f,"username","That username is already taken, or the new Firestore rules are not published yet.");focusFirstBad(f);return}throw x}
+      data.username=claim;
+    }else await ref.update(data);
     await auth.currentUser.updateProfile({displayName:name}).catch(()=>{});
-    S.profile={...S.profile,name,phone};
+    S.profile={...S.profile,...data};
     $$("form[data-form] [name=name]").forEach(i=>i.value=name);
     renderProfile();setState("in");fm(f,"Saved.",true);toast("Profile updated.");
   }catch(x){fm(f,errText(x))}finally{busy(btn,false)}
@@ -489,7 +603,7 @@ fProfile.addEventListener("submit",async e=>{
 
 /* ---------- Requests (Create / Read / Update / Delete) ---------- */
 const TYPES={rental:"Bus rental",complaint:"Complaint",lost:"Lost and found",feedback:"Feedback"};
-const LABEL={name:"Name",email:"Email",phone:"Phone",date:"Date",route:"Route",passengers:"Passengers",details:"Details",bus:"Bus number",when:"Incident date and time",item:"Item",rating:"Rating (stars)",message:"Feedback"};
+const LABEL={name:"Name",email:"Email",phone:"Phone",date:"Date",route:"Route",passengers:"Passengers",details:"Details",bus:"Bus number",when:"Incident date and time",item:"Item",rating:"Rating (stars)",message:"Feedback",time:"Pick-up time",trip:"Trip type",category:"Category"};
 const STATUS={pending:"Pending",received:"Received",done:"Done",cancelled:"Cancelled"};
 const cut=(s,n)=>{s=String(s||"").replace(/\s+/g," ").trim();return s.length>n?s.slice(0,n-1)+"…":s};
 
@@ -515,7 +629,7 @@ function listenReqs(){
   stopReqs();
   S.unsub=db.collection("requests").where("uid","==",S.user.uid).onSnapshot(snap=>{
     S.reqs=snap.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})})).sort((a,b)=>ms(b)-ms(a));
-    renderReqs();
+    renderReqs();renderPortal();
   },x=>{console.warn("requests",x);const l=$("#reqList");l.replaceChildren(el("li","req-empty","Could not load your requests ("+(x.code||"error")+")."))});
 }
 const stopReqs=()=>{if(S.unsub){S.unsub();S.unsub=null}};
@@ -533,7 +647,7 @@ function renderReqs(){
     const b=el("button","rq-chip"+(S.filter===k?" on":""),(k==="all"?"All":TYPES[k])+" "+counts[k]);b.type="button";
     b.addEventListener("click",()=>{S.filter=k;renderReqs()});return b}));
   const rows=S.reqs.filter(r=>S.filter==="all"||r.type===S.filter);
-  if(!rows.length){list.replaceChildren(el("li","req-empty",S.reqs.length?"No requests in this category.":"You have not sent any request yet. Choose a service on the home page and it will show up here."));return}
+  if(!rows.length){list.replaceChildren(el("li","req-empty",S.reqs.length?"No requests in this category.":"You have not sent any request yet. Open Services to send your first one and it will show up here."));return}
   list.replaceChildren(...rows.map(r=>{
     const li=el("li","req"),top=el("div","req-top");
     top.append(el("span","rq-tag",TYPES[r.type]||r.type),el("span","rq-st rq-st-"+r.status,STATUS[r.status]||r.status));
@@ -546,15 +660,6 @@ function renderReqs(){
     if(r.status==="cancelled"){const d=el("button","lnk warn","Delete");d.type="button";d.addEventListener("click",()=>sure(d,"Tap again to delete",async()=>{try{await db.collection("requests").doc(r.id).delete();toast("Request deleted.")}catch(x){toast(errText(x),true)}}));act.append(d)}
     li.append(top,sum,dt,act,det);return li;
   }));
-}
-
-/* ---------- Staff dashboard (mockup lang, hindi gumagana) ---------- */
-const sd=$("#staffDlg");
-if(sd){
-  $$("[data-staff]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();sd.showModal?sd.showModal():sd.setAttribute("open","");body.classList.add("lock")}));
-  $(".ad-x",sd).addEventListener("click",()=>sd.close());
-  sd.addEventListener("close",()=>body.classList.remove("lock"));
-  sd.addEventListener("click",e=>{if(e.target===sd)sd.close()});
 }
 
 /* ---------- Start ---------- */

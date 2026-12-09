@@ -46,6 +46,7 @@
       <div class="um-pop" id="umPop" role="menu" aria-label="Account menu" hidden>
         <div class="um-head"><b id="umName"></b><span id="umMail"></span></div>
         <button type="button" role="menuitem" data-um="account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>My account</button>
+        <button type="button" role="menuitem" data-um="services"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4 10h16"/></svg>Services</button>
         <button type="button" role="menuitem" data-um="requests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>My requests</button>
         <button type="button" role="menuitem" data-um="verify" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-3zM8.5 12l2.5 2.5 4.5-5"/></svg>Verify my Gmail</button>
         <button type="button" role="menuitem" data-um="password"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Change password</span></button>
@@ -126,7 +127,7 @@
   <div class="head" data-r><p class="idx">05 / Services</p><h2>What do you <em>need?</em></h2><p>Pick one and fill in the form. Every form is sent directly to our team's email.</p></div>
   <div class="gate" id="svGate" hidden>
     <div class="gate-l">
-      <p class="gate-k">Members only</p>
+      <p class="gate-k">Log in required</p>
       <h3>Log in to use our services</h3>
       <p>Create a free account with your Gmail. Inside you can rent a bus, file a complaint, report a lost item, send feedback, and follow every request you made.</p>
       <div class="gate-act"><button class="btn" type="button" data-auth="signup">Create account</button><button class="btn alt" type="button" data-auth="login">Log in</button></div>
@@ -148,11 +149,68 @@
     <button class="card" data-open="feedback" data-r style="--d:90ms"><i><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.7 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8L12 3z"/></svg></i><h3>Feedback</h3><p>Enjoyed your trip, or know how we can do better? Your opinion matters to us.</p><span class="go">Share your feedback</span></button>
   </div>
 
+</section>
+
+<section id="account" class="wrap" hidden>
+  <div class="head"><a class="acct-back" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Back to website</a><p class="idx" id="acIdx">My account / Profile settings</p><h2>Hello, <em id="acName">there.</em></h2><p>Manage your profile, send requests to our team and follow every one of them here.</p></div>
+  <nav class="ptabs" id="ptabs" aria-label="My account"><button type="button" data-pv="profile">Profile settings</button><button type="button" data-pv="services">Services</button><button type="button" data-pv="requests">My requests</button></nav>
+
+  <div class="pv" data-pvp="profile">
+    <div class="pf-top">
+      <div class="av" id="acAv" aria-hidden="true">B</div>
+      <div class="pf-id"><h3>Your profile</h3><div class="pf-meta"><span class="vbadge">Gmail verified</span><p class="since">Joined <b id="acSince"></b></p></div></div>
+      <div class="pf-stats"><div><b id="stTotal">0</b><span>Requests</span></div><div><b id="stPending">0</b><span>Pending</span></div><div><b id="stDone">0</b><span>Done</span></div></div>
+    </div>
+    <div class="pgrid">
+      <div class="pcol">
+        <section class="pcard pc-personal"><header class="pc-h"><span class="pc-i" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><div><h4>Personal information</h4><p class="pc-s">These details fill in every service form for you.</p></div></header>
+          <form class="pf" id="fProfile" novalidate>
+            <div class="nm2">
+              <label>First name<input name="firstName" autocomplete="given-name" maxlength="28"><span class="fe" data-for="firstName" role="alert"></span></label>
+              <label>Last name<input name="lastName" autocomplete="family-name" maxlength="28"><span class="fe" data-for="lastName" role="alert"></span></label>
+            </div>
+            <label id="pfUserRow">Username<input name="username" type="text" autocomplete="username" maxlength="20" placeholder="juandelacruz" autocapitalize="none" spellcheck="false"><small class="fh" id="pfUserHint"></small><span class="fe" data-for="username" role="alert"></span></label>
+            <label>Gmail<input name="email" type="email" readonly tabindex="-1"><small class="fh">Linked to your sign-in, so it cannot be changed.</small></label>
+            <label>Phone number<span class="ph"><b>+63</b><input class="ph-in" type="tel" inputmode="tel" autocomplete="tel-national"><input type="hidden" name="phone"></span><span class="fe" data-for="phone" role="alert"></span></label>
+            <label>How should we reach you?<select name="contact"><option value="phone">Phone call or text</option><option value="email">Email</option></select></label>
+            <div class="pf-act"><button class="btn" type="submit">Save changes</button><p class="af-msg" role="status"></p></div>
+          </form>
+        </section>
+        <section class="pcard pc-session"><header class="pc-h"><span class="pc-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></span><div><h4>Session</h4><p class="pc-s">Log out on this device, or close your account for good.</p></div></header>
+          <div class="pc-row"><button class="btn alt" type="button" id="logoutBtn">Log out</button>
+          <button class="lnk warn del-lnk" type="button" id="delBtn">Delete my account</button></div>
+        </section>
+      </div>
+      <div class="pcol">
+        <section class="pcard pc-sec"><header class="pc-h"><span class="pc-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v5c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><div><h4>Sign-in and security</h4><p class="pc-s">How you log in to your account.</p></div></header>
+          <dl class="kv"><div id="secUserRow"><dt>Username</dt><dd id="secUser"></dd></div><div><dt>Gmail</dt><dd id="secMail"></dd></div><div><dt>Verification</dt><dd id="secVer"></dd></div><div><dt>Signed in with</dt><dd id="secWay"></dd></div></dl>
+          <button class="btn alt" type="button" id="chpwBtn">Change password</button>
+        </section>
+        <section class="pcard pc-last"><header class="pc-h"><span class="pc-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span><div><h4>Latest request</h4><p class="pc-s">Your most recent request to our team.</p></div></header>
+          <ul class="minis" id="lastReq"></ul>
+          <div class="pc-links"><button class="lnk" type="button" data-goto="requests">See all my requests</button><button class="lnk" type="button" data-goto="services">Go to Services</button></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="pv" data-pvp="services" hidden>
+    <div class="sv-hero">
+      <div><p class="gate-k">Services</p><h3>What can we help you with?</h3><p>Pick a service below. Your name, Gmail and phone are already filled in, and each request is saved under My requests.</p><p class="sv-bus" id="svBus" hidden></p></div>
+      <ol class="sv-flow"><li><b>Send</b><span>Fill in the form</span></li><li><b>Received</b><span>Our team reviews it</span></li><li><b>Done</b><span>We contact you</span></li></ol>
+    </div>
+    <div class="svc-grid">
+      <button class="svc" type="button" data-open="rental"><span class="svc-n">01</span><i><svg viewBox="0 0 24 24"><path d="M4 6h16a1 1 0 0 1 1 1v9H3V7a1 1 0 0 1 1-1zM3 16h18M6 9h12v3H6zM7 19.5a1.5 1.5 0 1 0 0-3M17 19.5a1.5 1.5 0 1 0 0-3"/></svg></i><h3>Bus rental</h3><p>Outings, field trips, weddings and company events. Tell us the date, route and group size and we will send a quotation.</p><ul class="chips"><li>Trip date</li><li>Route</li><li>Passengers</li></ul><span class="go">Start</span></button>
+      <button class="svc" type="button" data-open="complaint"><span class="svc-n">02</span><i><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3L12 3zM12 10v4M12 17h.01"/></svg></i><h3>File a complaint</h3><p>Poor experience on a trip or with our crew? Report it with the bus number and what happened.</p><ul class="chips"><li>Bus number</li><li>What happened</li></ul><span class="go">Start</span></button>
+      <button class="svc" type="button" data-open="lost"><span class="svc-n">03</span><i><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></i><h3>Lost and found</h3><p>Left something on the bus? Describe the item so we can check at the terminal.</p><ul class="chips"><li>Item</li><li>Bus number</li><li>Phone</li></ul><span class="go">Start</span></button>
+      <button class="svc" type="button" data-open="feedback"><span class="svc-n">04</span><i><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.7 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8L12 3z"/></svg></i><h3>Feedback</h3><p>Enjoyed your trip, or know how we can do better? Rate it and tell us.</p><ul class="chips"><li>Star rating</li><li>Your note</li></ul><span class="go">Start</span></button>
+    </div>
   <div id="svApp" hidden>
   <div class="panel" id="panel" hidden>
     <div class="tabs">
       <button data-tab="rental">Bus rental</button><button data-tab="complaint">Complaint</button><button data-tab="lost">Lost and found</button><button data-tab="feedback">Feedback</button>
     </div>
+    <div class="si" id="svInfo"></div>
 
     <form data-form="rental">
       <input type="hidden" name="_subject" value="New request: Bus rental">
@@ -160,6 +218,8 @@
       <label>Phone number<span class="ph"><b>+63</b><input class="ph-in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="9XX-XXXX-XXX" required><input type="hidden" name="phone"></span></label>
       <label>Email<input placeholder="name@email.com" name="email" type="email" required autocomplete="email"></label>
       <label>Trip date<input name="date" type="date" required></label>
+      <label>Pick-up time<input name="time" type="time"></label>
+      <label>Trip type<select name="trip"><option value="">Select trip type</option><option>Outing or tour</option><option>School trip</option><option>Wedding</option><option>Company event</option><option>Other</option></select></label>
       <label>Pick-up and destination<input placeholder="Where from and where to" name="route" required></label>
       <label>Number of passengers<input name="passengers" type="number" min="1" inputmode="numeric" placeholder="How many people" required></label>
       <label class="full">Additional details<textarea placeholder="Anything else we should know" name="details" rows="3"></textarea></label>
@@ -171,6 +231,7 @@
       <label>Bus number (optional)<input name="bus" class="f-bus" placeholder="Any code, e.g. 8524" autocapitalize="characters" autocomplete="off"></label>
       <label>Route (optional)<select name="route"><option value="">Select route</option><option>Alabang TSC to PITX</option><option>PITX to Alabang TSC</option></select></label>
       <label>Date and time of incident<input name="when" type="datetime-local"></label>
+      <label>Category<select name="category"><option value="">Select category</option><option>Driver or conductor</option><option>Bus condition</option><option>Schedule or delay</option><option>Safety</option><option>Other</option></select></label>
       <label class="full">What happened?<textarea placeholder="Tell us what happened" name="details" rows="4" required></textarea></label>
       <label>Name (optional)<input placeholder="First and last name" name="name" autocomplete="name"></label>
       <label>Email (optional)<input placeholder="name@email.com" name="email" type="email" autocomplete="email"></label>
@@ -202,25 +263,14 @@
     <p class="msg" id="msg" role="status"></p>
   </div>
   </div>
-</section>
 
-<section id="account" class="wrap" hidden>
-  <div class="head"><a class="acct-back" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Back to home</a><p class="idx">Members / My account</p><h2>Hello, <em id="acName">there.</em></h2><p>Your profile and every request you have sent to our team.</p></div>
-  <div class="acct">
-    <aside class="acard">
-      <div class="acard-top"><div class="av" id="acAv" aria-hidden="true">B</div><div><b>My profile</b><span class="vbadge">Gmail verified</span></div></div>
-      <form class="pf" id="fProfile" novalidate>
-        <label>Full name<input name="name" autocomplete="name" maxlength="60"><span class="fe" data-for="name" role="alert"></span></label>
-        <label>Gmail<input name="email" type="email" readonly tabindex="-1"></label>
-        <label>Phone number<span class="ph"><b>+63</b><input class="ph-in" type="tel" inputmode="tel" autocomplete="tel-national"><input type="hidden" name="phone"></span><span class="fe" data-for="phone" role="alert"></span></label>
-        <button class="btn" type="submit">Save changes</button>
-        <p class="af-msg" role="status"></p>
-      </form>
-      <p class="since">Member since <b id="acSince"></b></p>
-      <button class="btn alt" type="button" id="chpwBtn">Change password</button>
-      <button class="btn alt" type="button" id="logoutBtn" style="margin-top:10px">Log out</button>
-      <button class="lnk warn del-lnk" type="button" id="delBtn">Delete my account</button>
-    </aside>
+    <div class="sv-side">
+      <section class="pcard"><h4>Your recent requests</h4><ul class="minis" id="recentReqs"></ul><button class="lnk" type="button" data-goto="requests">See all my requests</button></section>
+      <section class="pcard"><h4>Need help right away?</h4><p class="pc-s">For anything urgent, reach our team directly.</p><div class="sv-help"><a class="btn alt" data-call>Call us</a><a class="btn alt" data-messenger>Messenger</a></div></section>
+    </div>
+  </div>
+
+  <div class="pv" data-pvp="requests" hidden>
     <div class="reqs" id="myReqs">
       <div class="reqs-h"><h3>My requests</h3><div class="rq-chips" id="reqFilter" role="group" aria-label="Filter requests"></div></div>
       <ul id="reqList" aria-live="polite"></ul>
@@ -289,7 +339,7 @@
     <div><h4>Contact us</h4><p><span class="cr"><span class="ck">Terminals:</span><span>Alabang TSC and PITX</span></span><span class="cr"><span class="ck">Phone:</span><a id="phoneShow" href="tel:+639630180428"><span>+63 963-0180-428</span></a></span><span class="cr"><span class="ck">Email:</span><a id="emailShow" href="mailto:itslevyackerman@gmail.com"><span></span></a></span></p></div>
     <div><h4>Services</h4><p><a href="#services" data-open="rental">Bus rental</a><br><a href="#services" data-open="complaint">Complaints</a><br><a href="#services" data-open="lost">Lost and found</a><br><a href="#services" data-open="feedback">Feedback</a></p></div>
   </div>
-  <div class="copy"><span>© 2026 Barra's Transportation Services. All rights reserved.</span><a href="#" data-staff>Staff dashboard (mockup)</a><a href="#top">Back to top</a></div>
+  <div class="copy"><span>© 2026 Barra's Transportation Services. All rights reserved.</span><a href="#top">Back to top</a></div>
 </footer>
 
 <button class="btt" id="btt" aria-label="Back to top"><svg class="ring" viewBox="0 0 48 48"><circle class="t" cx="24" cy="24" r="20"/><circle class="p" cx="24" cy="24" r="20"/></svg><svg class="ar" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6M12 8v11"/></svg></button>
@@ -310,7 +360,11 @@
     <div class="ad-tabs" role="tablist"><button type="button" role="tab" data-adtab="signup">Sign up</button><button type="button" role="tab" data-adtab="login">Log in</button></div>
 
     <form id="fSignup" novalidate>
-      <label>Full name<input name="name" autocomplete="name" placeholder="First and last name" maxlength="60"><span class="fe" data-for="name" role="alert"></span></label>
+      <div class="nm2">
+        <label>First name<input name="firstName" autocomplete="given-name" placeholder="Juan" maxlength="28"><span class="fe" data-for="firstName" role="alert"></span></label>
+        <label>Last name<input name="lastName" autocomplete="family-name" placeholder="Dela Cruz" maxlength="28"><span class="fe" data-for="lastName" role="alert"></span></label>
+      </div>
+      <label>Username<input name="username" autocomplete="username" placeholder="juandelacruz" maxlength="20" autocapitalize="none" spellcheck="false"><small class="fh">3 to 20 characters: letters, numbers, dot or underscore. You can log in with it.</small><span class="fe" data-for="username" role="alert"></span></label>
       <label>Gmail<input name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@gmail.com" maxlength="40" autocapitalize="none" spellcheck="false"><span class="fe" data-for="email" role="alert"></span></label>
       <label>Phone number (optional)<span class="ph"><b>+63</b><input class="ph-in" type="tel" inputmode="tel" autocomplete="tel-national"><input type="hidden" name="phone"></span><span class="fe" data-for="phone" role="alert"></span></label>
       <label>Password<span class="pw"><input name="password" type="password" autocomplete="new-password" maxlength="64" placeholder="At least 8 characters"><button type="button" class="eye" aria-label="Show password">Show</button></span><span class="fe" data-for="password" role="alert"></span></label>
@@ -323,7 +377,7 @@
     </form>
 
     <form id="fLogin" novalidate hidden>
-      <label>Gmail<input name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@gmail.com" maxlength="40" autocapitalize="none" spellcheck="false"><span class="fe" data-for="email" role="alert"></span></label>
+      <label>Username or Gmail<input name="login" type="text" inputmode="email" autocomplete="username" placeholder="username or name@gmail.com" maxlength="40" autocapitalize="none" spellcheck="false"><span class="fe" data-for="login" role="alert"></span></label>
       <label>Password<span class="pw"><input name="password" type="password" autocomplete="current-password" maxlength="64"><button type="button" class="eye" aria-label="Show password">Show</button></span><span class="fe" data-for="password" role="alert"></span></label>
       <button class="lnk fp" type="button" data-adgo="reset">Forgot password?</button>
       <button class="btn" type="submit">Log in</button>
@@ -395,25 +449,6 @@
       <button type="button" class="gbtn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button>
       <p class="ad-fine">Only Gmail accounts are accepted.</p>
     </div>
-  </div>
-</dialog>
-
-<dialog class="adlg wide" id="staffDlg" aria-labelledby="stTitle">
-  <div class="ad-in">
-    <button type="button" class="ad-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    <p class="gate-k">Mockup, not functional</p>
-    <h3 id="stTitle">Staff dashboard</h3>
-    <p class="ad-p">Preview of the screen our team will use to manage requests. The numbers below are sample data.</p>
-    <div class="stf-stats"><div><b>12</b><span>New requests</span></div><div><b>7</b><span>Pending</span></div><div><b>5</b><span>Done today</span></div><div><b>4.6</b><span>Avg. rating</span></div></div>
-    <div class="stf-wrap"><table class="stf-t">
-      <thead><tr><th>Type</th><th>Passenger</th><th>Summary</th><th>Date</th><th>Status</th><th></th></tr></thead>
-      <tbody>
-        <tr><td>Bus rental</td><td>Juan D.</td><td>Alabang to Tagaytay · 45 pax</td><td>Dec 12</td><td><select disabled><option>Pending</option></select></td><td><button class="btn alt" disabled>Reply</button></td></tr>
-        <tr><td>Complaint</td><td>Maria S.</td><td>Aircon not working, bus 8524</td><td>Dec 9</td><td><select disabled><option>Received</option></select></td><td><button class="btn alt" disabled>Reply</button></td></tr>
-        <tr><td>Lost and found</td><td>Pedro R.</td><td>Black backpack · bus 8524</td><td>Dec 8</td><td><select disabled><option>Done</option></select></td><td><button class="btn alt" disabled>Reply</button></td></tr>
-        <tr><td>Feedback</td><td>Ana L.</td><td>5★ · Friendly driver</td><td>Dec 8</td><td><select disabled><option>Done</option></select></td><td><button class="btn alt" disabled>Reply</button></td></tr>
-      </tbody>
-    </table></div>
   </div>
 </dialog>
 
