@@ -56,7 +56,7 @@ const busy=(b,on)=>{
   }
 };
 /* shake ang form pag may mali */
-const shake=f=>{if(!f||reduceMotion)return;f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake")};
+const shake=f=>{if(!f||reduceMotion)return;f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");clearTimeout(f._sk);f._sk=setTimeout(()=>f.classList.remove("shake"),700)};   /* tanggalin ang class pagkatapos, para hindi mag-shake ulit pag binalikan ang form */
 /* Gawing Capital ang unang letra ng bawat salita sa pangalan ("juan dela cruz" -> "Juan Dela Cruz"). Hindi binababa ang ibang letra, kaya OK ang "McDonald". */
 const cap=n=>(n||"").replace(/(^|[\s'.-])(\p{L})/gu,(m,p,l)=>p+l.toUpperCase());
 const first=n=>(n||"").trim().split(/\s+/)[0]||"";
@@ -78,8 +78,8 @@ const pwOk=p=>Object.values(PW).every(f=>f(p));
 const MSG_GMAIL="Please use your Gmail address, like name@gmail.com. Other email providers are not accepted.";
 
 const fe=(f,name,msg)=>{const s=$('.fe[data-for="'+name+'"]',f),i=$('[name="'+name+'"]',f);if(s)s.textContent=msg||"";if(i)i.setAttribute("aria-invalid",msg?"true":"false");return !msg};
-const fm=(f,msg,ok)=>{const m=$(".af-msg",f);if(!m)return;m.textContent=msg||"";m.className="af-msg"+(msg?(ok?" ok":" err"):"");if(msg&&!ok)shake(f)};
-const clearForm=f=>{$$(".fe",f).forEach(s=>s.textContent="");$$("[aria-invalid]",f).forEach(i=>i.removeAttribute("aria-invalid"));fm(f,"")};
+const fm=(f,msg,ok)=>{const m=$(".af-msg",f);if(!m)return;m.textContent=msg||"";m.className="af-msg"+(msg?(ok?" ok":" err"):"");if(msg){m.scrollIntoView({block:"nearest",behavior:reduceMotion?"auto":"smooth"});if(!ok)shake(f)}};
+const clearForm=f=>{clearTimeout(f._sk);f.classList.remove("shake");$$(".fe",f).forEach(s=>s.textContent="");$$("[aria-invalid]",f).forEach(i=>i.removeAttribute("aria-invalid"));fm(f,"")};
 const focusFirstBad=f=>{const i=$('[aria-invalid="true"]',f);if(i){i.focus();shake(f)}};
 
 const errText=e=>{
@@ -154,10 +154,10 @@ async function celebrate(title,subtitle,btn,ms){
   okEl.style.setProperty("--oy",b?Math.round(b.top+b.height/2-r.top)+"px":"70%");
   okEl.style.setProperty("--d",ms+"ms");
   $("#okTitle").textContent=title;$("#okSub").textContent=subtitle;
-  burst();okEl.classList.remove("on");void okEl.offsetWidth;okEl.classList.add("on");
+  burst();dlg.classList.add("celebrating");okEl.classList.remove("on");void okEl.offsetWidth;okEl.classList.add("on");
   await wait(reduceMotion?500:ms+900);
 }
-const hideOk=()=>okEl.classList.remove("on");
+const hideOk=()=>{okEl.classList.remove("on");dlg.classList.remove("celebrating")};
 function openAuth(tab,msg){
   [fSignup,fLogin,fReset,fNewPw,fChange,fDelete,fSetPw].forEach(clearForm);
   note.hidden=!msg;note.textContent=msg||"";

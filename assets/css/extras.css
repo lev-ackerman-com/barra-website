@@ -881,3 +881,25 @@ body.page-account #account>.head>p:last-child{max-width:46ch;margin-top:12px;col
 .adlg .btn.alt.busy,.adlg .btn.alt.busy:disabled{background:var(--blush);color:var(--ink);animation:none;opacity:.8}
 .adlg .btn.alt .sp{border-color:rgba(58,23,30,.25);border-top-color:var(--ink)}
 .adlg .btn.alt::before{display:none}
+/* password chips: hindi na nagbabago ang laki/posisyon pag naging check (✓) */
+.pw-rules li,.adlg .pw-rules li{display:inline-flex;align-items:center;white-space:nowrap;line-height:1.3}
+.pw-rules li::before,.pw-rules li.ok::before,.adlg .pw-rules li::before,.adlg .pw-rules li.ok::before{display:inline-block;flex:none;width:1em;margin-right:.3em;text-align:center}
+.pw-rules li::before,.adlg .pw-rules li::before{content:"•"}
+.pw-rules li.ok::before,.adlg .pw-rules li.ok::before{content:"✓"}
+.adlg .pw-rules li.ok{transform:none}
+/* success: walang kahon. Nawawala ang puting dialog at ang check + text lang ang lumulutang sa madilim na background */
+.ad-in{transition:background .45s ease,border-color .45s ease,box-shadow .45s ease}
+.adlg.celebrating .ad-in{background:transparent;border-color:transparent;box-shadow:none}
+.adlg.celebrating .ad-in>:not(.ad-ok){opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
+.ad-ok{background:transparent;color:#fff;clip-path:none;opacity:0;transition:opacity .35s ease,visibility 0s .35s}
+.ad-ok.on{clip-path:none;opacity:1;transition:opacity .4s .1s ease,visibility 0s}
+.ok-road,.ok-bar{display:none!important}
+.ok-in{padding:0 24px}
+.ok-ring{width:132px;height:132px;filter:drop-shadow(0 10px 30px rgba(242,183,5,.35))}
+.ok-ring .rc{fill:rgba(242,183,5,.16);stroke:var(--yel)}
+.ok-ring .rk{stroke:#fff}
+.ok-in h3{color:#fff;font-size:1.9rem;text-shadow:0 4px 24px rgba(0,0,0,.35)}
+.ok-in p{color:#f0d9d2;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+/* walang nakikitang scroll bar (gumagana pa rin ang pag-scroll gamit ang mouse wheel, touch at keyboard) */
+html,body,.ad-pane,*{scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar,::-webkit-scrollbar{display:none;width:0;height:0}

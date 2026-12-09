@@ -52,8 +52,14 @@ function emailHtml({ title, intro, button, note }, link, site) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4ece1;padding:32px 12px;">
 <tr><td align="center">
   <table role="presentation" width="520" cellpadding="0" cellspacing="0" style="max-width:520px;width:100%;background:#fffaf3;border:1px solid #e3d3c4;border-radius:16px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;">
-    <tr><td style="background:#3a171e;padding:26px 32px;">
-      <img src="${esc(site)}/assets/images/logo-white.png" alt="Barra's" height="36" style="display:block;height:36px;border:0;">
+    <tr><td style="background:#fffaf3;padding:20px 32px 16px;border-bottom:3px solid #c8321e;">
+      <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+        <td style="vertical-align:middle;padding-right:12px;"><img src="${esc(site)}/assets/images/logo.png" alt="" width="56" height="56" style="display:block;width:56px;height:56px;border:0;"></td>
+        <td style="vertical-align:middle;">
+          <div style="font-size:20px;font-weight:bold;line-height:1.2;color:#2a1015;">Barra's</div>
+          <div style="font-size:12px;line-height:1.4;color:#7b6562;letter-spacing:.04em;">Transportation Services</div>
+        </td>
+      </tr></table>
     </td></tr>
     <tr><td style="padding:34px 32px 8px;color:#2a1015;">
       <h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;color:#2a1015;">${esc(title)}</h1>
@@ -84,7 +90,7 @@ const MAIL = {
     subject: "Verify your Gmail for Barra's",
     title: "Verify your Gmail",
     intro: "Welcome to Barra's! Press the button below to confirm this Gmail address and finish setting up your account.",
-    button: "Verify my Gmail",
+    button: "Verify Email",
     note: "If you did not create a Barra's account, you can ignore this email. No account will be activated without this step.",
     text: (link) => `Verify your Gmail for Barra's\n\nOpen this link to confirm your Gmail and finish setting up your account:\n${link}\n\nIf you did not create a Barra's account, ignore this email.`
   }
