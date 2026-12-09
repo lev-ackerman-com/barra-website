@@ -87,10 +87,14 @@ $$("form[data-form]").forEach(f=>f.addEventListener("submit",async e=>{
     data[k==="name"||k==="email"?k:(LABELS[k]||k)]=v;
   });
   try{
-    if(!CONFIG.web3formsKey)throw "access key is missing in config.js";
-    const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(data)});
-    const j=await r.json().catch(()=>({}));
-    if(!r.ok||!j.success){console.error("Web3Forms:",r.status,j);throw j.message||("Error "+r.status)}
+    let saved=false;
+    if(window.Barra&&Barra.active()){await Barra.saveRequest(f);saved=true}   /* naka-save na sa account (Firestore) */
+    try{
+      if(!CONFIG.web3formsKey)throw "access key is missing in config.js";
+      const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(data)});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok||!j.success){console.error("Web3Forms:",r.status,j);throw j.message||("Error "+r.status)}
+    }catch(mailErr){if(!saved)throw mailErr;console.warn("Email notice failed (request is saved):",mailErr)}
     f.reset();$$(".f-bus").forEach(i=>i.value=bus||"");
     m.className="msg ok";m.textContent="Sent. Our team will get back to you soon.";
     toast("Sent. Thank you! Our team will get back to you soon.");

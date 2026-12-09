@@ -41,6 +41,7 @@
   </nav>
   <div class="nr">
     <span class="count" id="count" aria-hidden="true">01 / 08</span>
+    <button class="au" id="authBtn" type="button">Log in</button>
     <a class="btn sm" href="#services" data-open="rental">Rent a bus</a>
     <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><i></i><i></i></button>
   </div>
@@ -113,6 +114,24 @@
 
 <section id="services" class="wrap" data-sec>
   <div class="head" data-r><p class="idx">05 / Services</p><h2>What do you <em>need?</em></h2><p>Pick one and fill in the form. Every form is sent directly to our team's email.</p></div>
+  <div class="gate" id="svGate" hidden>
+    <div class="gate-l">
+      <p class="gate-k">Members only</p>
+      <h3>Log in to use our services</h3>
+      <p>Create a free account with your Gmail. Inside you can rent a bus, file a complaint, report a lost item, send feedback, and follow every request you made.</p>
+      <div class="gate-act"><button class="btn" type="button" data-auth="signup">Create account</button><button class="btn alt" type="button" data-auth="login">Log in</button></div>
+    </div>
+    <ul class="gate-list" aria-label="Services inside"><li>Bus rental</li><li>File a complaint</li><li>Lost and found</li><li>Feedback</li></ul>
+  </div>
+  <div class="gate" id="svVerify" hidden>
+    <div class="gate-l">
+      <p class="gate-k">One last step</p>
+      <h3>Verify your Gmail</h3>
+      <p>We sent a link to <b id="vMail"></b>. Open it, then press the button below. Cannot find it? Check your spam folder.</p>
+      <div class="gate-act"><button class="btn" type="button" id="vDone">I've verified</button><button class="btn alt" type="button" id="vResend">Resend email</button><button class="lnk" type="button" id="vOut">Log out</button></div>
+    </div>
+  </div>
+  <div id="svApp" hidden>
   <div class="cards">
     <button class="card" data-open="rental" data-r><i><svg viewBox="0 0 24 24"><path d="M4 6h16a1 1 0 0 1 1 1v9H3V7a1 1 0 0 1 1-1zM3 16h18M6 9h12v3H6zM7 19.5a1.5 1.5 0 1 0 0-3M17 19.5a1.5 1.5 0 1 0 0-3"/></svg></i><h3>Bus rental</h3><p>For outings, field trips, weddings, and company events. Share your date and destination and we will send you a quotation.</p><span class="go">Request a quotation</span></button>
     <button class="card" data-open="complaint" data-r style="--d:90ms"><i><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3L12 3zM12 10v4M12 17h.01"/></svg></i><h3>File a complaint</h3><p>Had a poor experience on a trip or with our crew? Tell us, along with the bus number if you know it.</p><span class="go">Submit a complaint</span></button>
@@ -172,6 +191,29 @@
     </form>
     <p class="msg" id="msg" role="status"></p>
   </div>
+  </div>
+</section>
+
+<section id="account" class="wrap" hidden>
+  <div class="head"><p class="idx">Members / My account</p><h2>Hello, <em id="acName">there.</em></h2><p>Your profile and every request you have sent to our team.</p></div>
+  <div class="acct">
+    <aside class="acard">
+      <div class="acard-top"><div class="av" id="acAv" aria-hidden="true">B</div><div><b>My profile</b><span class="vbadge">Gmail verified</span></div></div>
+      <form class="pf" id="fProfile" novalidate>
+        <label>Full name<input name="name" autocomplete="name" maxlength="60"><span class="fe" data-for="name" role="alert"></span></label>
+        <label>Gmail<input name="email" type="email" readonly tabindex="-1"></label>
+        <label>Phone number<span class="ph"><b>+63</b><input class="ph-in" type="tel" inputmode="tel" autocomplete="tel-national"><input type="hidden" name="phone"></span><span class="fe" data-for="phone" role="alert"></span></label>
+        <button class="btn" type="submit">Save changes</button>
+        <p class="af-msg" role="status"></p>
+      </form>
+      <p class="since">Member since <b id="acSince"></b></p>
+      <button class="btn alt" type="button" id="logoutBtn">Log out</button>
+    </aside>
+    <div class="reqs">
+      <div class="reqs-h"><h3>My requests</h3><div class="rq-chips" id="reqFilter" role="group" aria-label="Filter requests"></div></div>
+      <ul id="reqList" aria-live="polite"></ul>
+    </div>
+  </div>
 </section>
 
 <section id="how" class="wrap" data-sec>
@@ -209,14 +251,14 @@
 <section id="faq" class="wrap" data-sec>
   <div class="head" data-r><p class="idx">08 / Questions</p><h2>Quick <em>answers.</em></h2><p>A few things people ask before they send a request.</p><p class="ask">Not here? <a href="#services">Start a conversation ↗</a></p></div>
   <div class="faq" data-r>
-    <div class="qa"><button aria-expanded="false">How do I rent a bus?<i></i></button><div class="ans"><p>Open Bus rental under Services, fill in your trip date, route and number of passengers, then send it. Our team replies with a quotation by email or phone.</p></div></div>
+    <div class="qa"><button aria-expanded="false">How do I rent a bus?<i></i></button><div class="ans"><p>Log in, open Bus rental under Services, fill in your trip date, route and number of passengers, then send it. Our team replies with a quotation by email or phone.</p></div></div>
     <div class="qa"><button aria-expanded="false">Where do my complaints and feedback go?<i></i></button><div class="ans"><p>Directly to our team's email. Add the bus number if you know it so we can trace the exact trip.</p></div></div>
     <div class="qa"><button aria-expanded="false">I left something on the bus. What should I do?<i></i></button><div class="ans"><p>File a lost item report with the bus number, trip date and a clear description. We will check with the terminal and contact you.</p></div></div>
-    <div class="qa"><button aria-expanded="false">Do I need to download an app?<i></i></button><div class="ans"><p>No. Scan the QR code inside the bus with your phone camera and the form opens in your browser, with your bus number already filled in.</p></div></div>
+    <div class="qa"><button aria-expanded="false">Do I need to download an app?<i></i></button><div class="ans"><p>No. Scan the QR code inside the bus with your phone camera and the page opens in your browser. Log in with your Gmail and the form opens with your bus number already filled in.</p></div></div>
     <div class="qa"><button aria-expanded="false">Which route do you serve?<i></i></button><div class="ans"><p>We run regular trips between Alabang TSC and PITX, in both directions, every day. You can see the route on the map in the Route map section.</p></div></div>
     <div class="qa"><button aria-expanded="false">Can I rent a bus for a wedding, school trip or company event?<i></i></button><div class="ans"><p>Yes. Bus rental is for outings, field trips, weddings and company events. Send your trip date, pick-up and destination, and number of passengers through the Bus rental form, and we will send you a quotation.</p></div></div>
     <div class="qa"><button aria-expanded="false">Do I need the bus number to file a complaint?<i></i></button><div class="ans"><p>No, the bus number is optional. If you can add it, it helps us trace the exact trip.</p></div></div>
-    <div class="qa"><button aria-expanded="false">Can I send a complaint without giving my name?<i></i></button><div class="ans"><p>Yes. Name, email and phone are optional on the complaint form. If you want us to reply to you, please leave an email or a phone number.</p></div></div>
+    <div class="qa"><button aria-expanded="false">Can I send a complaint without giving my name?<i></i></button><div class="ans"><p>You need a free account (Gmail) to send any request. Your name, Gmail and phone are filled in for you, and you can follow the status of the complaint under My account.</p></div></div>
     <div class="qa"><button aria-expanded="false">How do I send feedback or rate my trip?<i></i></button><div class="ans"><p>Open Feedback under Services, choose your star rating, and write your feedback. Add the bus number if you remember it so we can pass your note to the right crew.</p></div></div>
     <div class="qa"><button aria-expanded="false">Is my location saved on the route map?<i></i></button><div class="ans"><p>No. Your location is shown only to you and is never saved.</p></div></div>
     <div class="qa"><button aria-expanded="false">What if the QR code in the bus will not scan?<i></i></button><div class="ans"><p>Open this website, pick the form you need under Services, and fill it in. You can type the bus number yourself, or leave it blank.</p></div></div>
@@ -235,23 +277,98 @@
     <div><h4>Contact us</h4><p><span class="cr"><span class="ck">Terminals:</span><span>Alabang TSC and PITX</span></span><span class="cr"><span class="ck">Phone:</span><a id="phoneShow" href="tel:+639630180428"><span>+63 963-0180-428</span></a></span><span class="cr"><span class="ck">Email:</span><a id="emailShow" href="mailto:itslevyackerman@gmail.com"><span></span></a></span></p></div>
     <div><h4>Services</h4><p><a href="#services" data-open="rental">Bus rental</a><br><a href="#services" data-open="complaint">Complaints</a><br><a href="#services" data-open="lost">Lost and found</a><br><a href="#services" data-open="feedback">Feedback</a></p></div>
   </div>
-  <div class="copy"><span>© 2026 Barra's Transportation Services. All rights reserved.</span><a href="#top">Back to top</a></div>
+  <div class="copy"><span>© 2026 Barra's Transportation Services. All rights reserved.</span><a href="#" data-staff>Staff dashboard (mockup)</a><a href="#top">Back to top</a></div>
 </footer>
 
 <button class="btt" id="btt" aria-label="Back to top"><svg class="ring" viewBox="0 0 48 48"><circle class="t" cx="24" cy="24" r="20"/><circle class="p" cx="24" cy="24" r="20"/></svg><svg class="ar" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6M12 8v11"/></svg></button>
 <div class="chat">
   <section class="chat-panel" aria-label="Help">
-    <header class="chat-head"><span>Quick help</span><button type="button" class="chat-x" aria-label="Close">&times;</button></header>
+    <header class="chat-head"><div class="chat-title"><b>Quick help</b><small>Barra's Transportation</small></div><button type="button" class="chat-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
     <div class="chat-body" aria-live="polite"></div>
     <div class="chat-chips"></div>
   </section>
   <button type="button" class="chat-fab" aria-expanded="false" aria-label="Help"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></button>
 </div>
+<dialog class="adlg" id="authDlg" aria-labelledby="adTitle">
+  <div class="ad-in">
+    <button type="button" class="ad-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="ad-brand"><img src="assets/images/logo.png" alt="" width="34" height="34"><span><b>Barra's</b><small>Transportation Services</small></span></div>
+    <h3 id="adTitle">Create your account</h3>
+    <p class="ad-note" id="adNote" hidden></p>
+    <div class="ad-tabs" role="tablist"><button type="button" role="tab" data-adtab="signup">Sign up</button><button type="button" role="tab" data-adtab="login">Log in</button></div>
+
+    <form id="fSignup" novalidate>
+      <label>Full name<input name="name" autocomplete="name" placeholder="First and last name" maxlength="60"><span class="fe" data-for="name" role="alert"></span></label>
+      <label>Gmail<input name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@gmail.com" maxlength="40" autocapitalize="none" spellcheck="false"><span class="fe" data-for="email" role="alert"></span></label>
+      <label>Phone number (optional)<span class="ph"><b>+63</b><input class="ph-in" type="tel" inputmode="tel" autocomplete="tel-national"><input type="hidden" name="phone"></span><span class="fe" data-for="phone" role="alert"></span></label>
+      <label>Password<span class="pw"><input name="password" type="password" autocomplete="new-password" maxlength="64" placeholder="At least 8 characters"><button type="button" class="eye" aria-label="Show password">Show</button></span><span class="fe" data-for="password" role="alert"></span></label>
+      <ul class="pw-rules" aria-label="Password rules"><li data-r="len">8+ characters</li><li data-r="up">Uppercase</li><li data-r="low">Lowercase</li><li data-r="num">Number</li></ul>
+      <label>Confirm password<span class="pw"><input name="confirm" type="password" autocomplete="new-password" maxlength="64" placeholder="Type it again"><button type="button" class="eye" aria-label="Show password">Show</button></span><span class="fe" data-for="confirm" role="alert"></span></label>
+      <label class="chk"><input type="checkbox" name="agree"><span>I agree that Barra's may keep my name, Gmail and phone to handle my requests, in line with the Data Privacy Act of 2012.</span></label>
+      <span class="fe" data-for="agree" role="alert"></span>
+      <button class="btn" type="submit">Create account</button>
+      <p class="af-msg" role="alert"></p>
+    </form>
+
+    <form id="fLogin" novalidate hidden>
+      <label>Gmail<input name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@gmail.com" maxlength="40" autocapitalize="none" spellcheck="false"><span class="fe" data-for="email" role="alert"></span></label>
+      <label>Password<span class="pw"><input name="password" type="password" autocomplete="current-password" maxlength="64"><button type="button" class="eye" aria-label="Show password">Show</button></span><span class="fe" data-for="password" role="alert"></span></label>
+      <button class="lnk fp" type="button" data-adgo="reset">Forgot password?</button>
+      <button class="btn" type="submit">Log in</button>
+      <p class="af-msg" role="alert"></p>
+    </form>
+
+    <form id="fReset" novalidate hidden>
+      <p class="ad-p">Enter your Gmail and we will send you a link to choose a new password.</p>
+      <label>Gmail<input name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@gmail.com" maxlength="40" autocapitalize="none" spellcheck="false"><span class="fe" data-for="email" role="alert"></span></label>
+      <button class="btn" type="submit">Send reset link</button>
+      <p class="af-msg" role="alert"></p>
+      <button class="lnk" type="button" data-adgo="login">Back to log in</button>
+    </form>
+
+    <div id="adDone" hidden>
+      <p class="ad-p">We sent a verification link to <b id="adMail"></b>. Open it, then come back and press <b>I've verified</b> in the Services section. Check your spam folder if you cannot find it.</p>
+      <p class="af-msg err" id="adSentErr" hidden>We could not send the email just now. Use Resend email in the Services section.</p>
+      <button class="btn" type="button" id="adDoneBtn">Okay</button>
+    </div>
+
+    <div class="ad-g">
+      <div class="ad-or"><span>or</span></div>
+      <button type="button" class="gbtn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button>
+      <p class="ad-fine">Only Gmail accounts are accepted.</p>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="adlg wide" id="staffDlg" aria-labelledby="stTitle">
+  <div class="ad-in">
+    <button type="button" class="ad-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <p class="gate-k">Mockup, not functional</p>
+    <h3 id="stTitle">Staff dashboard</h3>
+    <p class="ad-p">Preview of the screen our team will use to manage requests. The numbers below are sample data.</p>
+    <div class="stf-stats"><div><b>12</b><span>New requests</span></div><div><b>7</b><span>Pending</span></div><div><b>5</b><span>Done today</span></div><div><b>4.6</b><span>Avg. rating</span></div></div>
+    <div class="stf-wrap"><table class="stf-t">
+      <thead><tr><th>Type</th><th>Passenger</th><th>Summary</th><th>Date</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>Bus rental</td><td>Juan D.</td><td>Alabang to Tagaytay · 45 pax</td><td>Dec 12</td><td><select disabled><option>Pending</option></select></td><td><button class="btn alt" disabled>Reply</button></td></tr>
+        <tr><td>Complaint</td><td>Maria S.</td><td>Aircon not working, bus 8524</td><td>Dec 9</td><td><select disabled><option>Received</option></select></td><td><button class="btn alt" disabled>Reply</button></td></tr>
+        <tr><td>Lost and found</td><td>Pedro R.</td><td>Black backpack · bus 8524</td><td>Dec 8</td><td><select disabled><option>Done</option></select></td><td><button class="btn alt" disabled>Reply</button></td></tr>
+        <tr><td>Feedback</td><td>Ana L.</td><td>5★ · Friendly driver</td><td>Dec 8</td><td><select disabled><option>Done</option></select></td><td><button class="btn alt" disabled>Reply</button></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="assets/js/config.js"></script>
 <script src="assets/js/main.js"></script>
 <script src="assets/js/effects.js"></script>
 <script src="assets/js/help.js"></script>
+<script src="assets/js/firebase-config.js"></script>
+<script src="assets/js/auth.js"></script>
 <script src="assets/js/pickers.js"></script>
 <script src="assets/js/road.js"></script>
 <script src="assets/js/map.js"></script>

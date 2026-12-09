@@ -24,3 +24,20 @@ python -m http.server 4000
 # Build 
 npm install
 npm run build
+
+ACCOUNTS (Firebase: Sign up, Log in, My account)
+1. console.firebase.google.com > Add project > Add app (Web </>) > copy "firebaseConfig".
+2. Paste it into assets/js/firebase-config.js (replace every PASTE_... value).
+3. Authentication > Sign-in method > enable Email/Password (and Google, optional).
+4. Authentication > Settings > Authorized domains > add your website domain (the *.workers.dev or custom domain).
+5. Firestore Database > Create database (Production mode, region asia-southeast1).
+6. Firestore Database > Rules > paste everything from firestore.rules > Publish.
+7. Deploy as usual. Sign up with a Gmail, open the link in the email, then press "I've verified" on the Services section.
+
+DATABASE (Cloud Firestore)
+users/{uid}      name, email, phone, role ("member"), createdAt
+requests/{id}    uid, type (rental|complaint|lost|feedback), status (pending|received|done|cancelled),
+                 name, email, phone, summary, fields{...form answers}, createdAt
+Passwords are never stored by us: Firebase Authentication stores only a salted hash.
+Gmail-only is enforced in the form AND in firestore.rules (a verified @gmail.com account is required).
+Staff dashboard in the footer is a MOCKUP (not functional).

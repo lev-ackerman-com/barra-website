@@ -1,0 +1,70 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Signed in, Gmail only
+    function isGmail() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email.lower().matches('.*@gmail[.]com');
+    }
+    // Gmail AND the email link was clicked (email_verified)
+    function isMember() {
+      return isGmail() && request.auth.token.email_verified == true;
+    }
+
+    // users/{uid}: profile of each member
+    match /users/{uid} {
+      allow read: if isGmail() && request.auth.uid == uid;
+
+      allow create: if isGmail() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','email','phone','role','createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 60
+        && request.resource.data.email.lower() == request.auth.token.email.lower()
+        && request.resource.data.phone is string && request.resource.data.phone.size() <= 20
+        && request.resource.data.role == 'member'
+        && request.resource.data.createdAt == request.time;
+
+      // the member can only change name and phone (not role/email)
+      allow update: if isMember() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','phone'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 60
+        && request.resource.data.phone is string && request.resource.data.phone.size() <= 20;
+
+      allow delete: if false;
+    }
+
+    // requests/{id}: rental, complaint, lost, feedback
+    match /requests/{id} {
+      allow read: if isMember() && resource.data.uid == request.auth.uid;
+
+      allow create: if isMember()
+        && request.resource.data.keys().hasOnly(['uid','type','status','name','email','phone','summary','fields','createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.type in ['rental','complaint','lost','feedback']
+        && request.resource.data.status == 'pending'
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.email.lower() == request.auth.token.email.lower()
+        && request.resource.data.phone is string && request.resource.data.phone.size() <= 20
+        && request.resource.data.summary is string && request.resource.data.summary.size() <= 160
+        && request.resource.data.fields is map && request.resource.data.fields.size() <= 12
+        && request.resource.data.createdAt == request.time;
+
+      // the member can only cancel a pending request
+      allow update: if isMember() && resource.data.uid == request.auth.uid
+        && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status == 'cancelled';
+
+      // the member can only delete a cancelled request
+      allow delete: if isMember() && resource.data.uid == request.auth.uid
+        && resource.data.status == 'cancelled';
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
