@@ -41,7 +41,17 @@
   </nav>
   <div class="nr">
     <span class="count" id="count" aria-hidden="true">01 / 08</span>
-    <button class="au" id="authBtn" type="button">Log in</button>
+    <div class="um" id="userMenu">
+      <button class="au" id="authBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="umPop">Log in</button>
+      <div class="um-pop" id="umPop" role="menu" aria-label="Account menu" hidden>
+        <div class="um-head"><b id="umName"></b><span id="umMail"></span></div>
+        <button type="button" role="menuitem" data-um="account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>My account</button>
+        <button type="button" role="menuitem" data-um="requests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>My requests</button>
+        <button type="button" role="menuitem" data-um="verify" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-3zM8.5 12l2.5 2.5 4.5-5"/></svg>Verify my Gmail</button>
+        <button type="button" role="menuitem" data-um="password"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Change password</button>
+        <button type="button" role="menuitem" class="um-out" data-um="logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>Log out</button>
+      </div>
+    </div>
     <a class="btn sm" href="#services" data-open="rental">Rent a bus</a>
     <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><i></i><i></i></button>
   </div>
@@ -131,14 +141,14 @@
       <div class="gate-act"><button class="btn" type="button" id="vDone">I've verified</button><button class="btn alt" type="button" id="vResend">Resend email</button><button class="lnk" type="button" id="vOut">Log out</button></div>
     </div>
   </div>
-  <div id="svApp" hidden>
-  <div class="cards">
+  <div class="cards" id="svCards">
     <button class="card" data-open="rental" data-r><i><svg viewBox="0 0 24 24"><path d="M4 6h16a1 1 0 0 1 1 1v9H3V7a1 1 0 0 1 1-1zM3 16h18M6 9h12v3H6zM7 19.5a1.5 1.5 0 1 0 0-3M17 19.5a1.5 1.5 0 1 0 0-3"/></svg></i><h3>Bus rental</h3><p>For outings, field trips, weddings, and company events. Share your date and destination and we will send you a quotation.</p><span class="go">Request a quotation</span></button>
     <button class="card" data-open="complaint" data-r style="--d:90ms"><i><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3L12 3zM12 10v4M12 17h.01"/></svg></i><h3>File a complaint</h3><p>Had a poor experience on a trip or with our crew? Tell us, along with the bus number if you know it.</p><span class="go">Submit a complaint</span></button>
     <button class="card" data-open="lost" data-r><i><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></i><h3>Lost and found</h3><p>Left a bag, phone, or other belongings on the bus? Describe the item and we will check if it is at the terminal.</p><span class="go">Report a lost item</span></button>
     <button class="card" data-open="feedback" data-r style="--d:90ms"><i><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.7 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8L12 3z"/></svg></i><h3>Feedback</h3><p>Enjoyed your trip, or know how we can do better? Your opinion matters to us.</p><span class="go">Share your feedback</span></button>
   </div>
 
+  <div id="svApp" hidden>
   <div class="panel" id="panel" hidden>
     <div class="tabs">
       <button data-tab="rental">Bus rental</button><button data-tab="complaint">Complaint</button><button data-tab="lost">Lost and found</button><button data-tab="feedback">Feedback</button>
@@ -207,9 +217,11 @@
         <p class="af-msg" role="status"></p>
       </form>
       <p class="since">Member since <b id="acSince"></b></p>
-      <button class="btn alt" type="button" id="logoutBtn">Log out</button>
+      <button class="btn alt" type="button" id="chpwBtn">Change password</button>
+      <button class="btn alt" type="button" id="logoutBtn" style="margin-top:10px">Log out</button>
+      <button class="lnk warn del-lnk" type="button" id="delBtn">Delete my account</button>
     </aside>
-    <div class="reqs">
+    <div class="reqs" id="myReqs">
       <div class="reqs-h"><h3>My requests</h3><div class="rq-chips" id="reqFilter" role="group" aria-label="Filter requests"></div></div>
       <ul id="reqList" aria-live="polite"></ul>
     </div>
@@ -324,6 +336,47 @@
       <button class="btn" type="submit">Send reset link</button>
       <p class="af-msg" role="alert"></p>
       <button class="lnk" type="button" data-adgo="login">Back to log in</button>
+    </form>
+
+    <form id="fNewPw" novalidate hidden>
+      <p class="ad-p" id="npFor">Choose a new password for your account.</p>
+      <label>New password<span class="pw"><input name="password" type="password" autocomplete="new-password" maxlength="64" placeholder="At least 8 characters"><button type="button" class="eye" aria-label="Show password">Show</button></span><span class="fe" data-for="password" role="alert"></span></label>
+      <ul class="pw-rules" aria-label="Password rules"><li data-r="len">8+ characters</li><li data-r="up">Uppercase</li><li data-r="low">Lowercase</li><li data-r="num">Number</li></ul>
+      <label>Confirm new password<span class="pw"><input name="confirm" type="password" autocomplete="new-password" maxlength="64" placeholder="Type it again"><button type="button" class="eye" aria-label="Show password">Show</button></span><span class="fe" data-for="confirm" role="alert"></span></label>
+      <button class="btn" type="submit">Save new password</button>
+      <p class="af-msg" role="alert"></p>
+    </form>
+
+    <div id="npBad" hidden>
+      <p class="ad-p" id="npBadMsg">This link is invalid or has expired.</p>
+      <button class="btn" type="button" data-adgo="reset">Send me a new link</button>
+    </div>
+
+    <form id="fChange" novalidate hidden>
+      <div id="cpPw">
+        <p class="ad-p">Enter your current password, then choose a new one.</p>
+        <label>Current password<span class="pw"><input name="current" type="password" autocomplete="current-password" maxlength="64"><button type="button" class="eye" aria-label="Show password">Show</button></span><span class="fe" data-for="current" role="alert"></span></label>
+        <label>New password<span class="pw"><input name="password" type="password" autocomplete="new-password" maxlength="64" placeholder="At least 8 characters"><button type="button" class="eye" aria-label="Show password">Show</button></span><span class="fe" data-for="password" role="alert"></span></label>
+        <ul class="pw-rules" aria-label="Password rules"><li data-r="len">8+ characters</li><li data-r="up">Uppercase</li><li data-r="low">Lowercase</li><li data-r="num">Number</li></ul>
+        <label>Confirm new password<span class="pw"><input name="confirm" type="password" autocomplete="new-password" maxlength="64" placeholder="Type it again"><button type="button" class="eye" aria-label="Show password">Show</button></span><span class="fe" data-for="confirm" role="alert"></span></label>
+        <button class="btn" type="submit">Update password</button>
+        <button class="lnk fp" type="button" id="cpForgot">I forgot my current password</button>
+      </div>
+      <div id="cpGoogle" hidden>
+        <p class="ad-p">This account signs in with Google, so it has no Barra's password yet. We can email you a link to set one. After that you can log in with either.</p>
+        <button class="btn" type="button" id="cpSend">Email me a link</button>
+      </div>
+      <p class="af-msg" role="alert"></p>
+    </form>
+
+    <form id="fDelete" novalidate hidden>
+      <p class="ad-p">You will be logged out and this account can no longer be used. Your past requests stay in our records so our team can still follow them up.</p>
+      <label id="dlPw">Enter your password to confirm<span class="pw"><input name="current" type="password" autocomplete="current-password" maxlength="64"><button type="button" class="eye" aria-label="Show password">Show</button></span><span class="fe" data-for="current" role="alert"></span></label>
+      <p class="ad-p" id="dlGoogle" hidden>This account uses Google. You will be asked to confirm with Google.</p>
+      <label class="chk"><input type="checkbox" name="agree"><span>I understand this cannot be undone.</span></label>
+      <span class="fe" data-for="agree" role="alert"></span>
+      <button class="btn danger" type="submit">Delete my account</button>
+      <p class="af-msg" role="alert"></p>
     </form>
 
     <div id="adDone" hidden>

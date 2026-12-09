@@ -3,6 +3,8 @@
    - Gmail lang ang tinatanggap (sinusuri rin sa firestore.rules, hindi lang dito)
    - Services ay para sa naka-login at verified lang
    - My account: profile (edit) + My requests (read, cancel, delete, filter)
+   Password reset / email verify links ay dito na rin binubuksan (hindi na sa firebaseapp.com page).
+   Nav dropdown (My account, My requests, Change password, Log out).
    Hiwalay na file. Ang main.js ay tatawag lang sa window.Barra.saveRequest(form). */
 (()=>{
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -51,6 +53,11 @@ const errText=e=>{
     "auth/network-request-failed":"No internet connection. Please check it and try again.",
     "auth/operation-not-allowed":"This sign-in method is not turned on in Firebase yet (Authentication > Sign-in method).",
     "auth/unauthorized-domain":"This website address is not allowed yet. Add it in Firebase: Authentication > Settings > Authorized domains.",
+    "auth/expired-action-code":"This link has expired. Please ask for a new one.",
+    "auth/invalid-action-code":"This link is invalid or was already used. Please ask for a new one.",
+    "auth/requires-recent-login":"For your safety, please log in again and then retry.",
+    "auth/popup-closed-by-user":"The Google window was closed. Please try again.",
+    "auth/cancelled-popup-request":"The Google window was closed. Please try again.",
     "auth/popup-blocked":"Your browser blocked the Google window. Allow pop-ups and try again.",
     "permission-denied":"You do not have permission to do that. Please log in again."
   })[c]||("Something went wrong"+(c?" ("+c+")":"")+". Please try again.");
@@ -62,17 +69,18 @@ const needReady=f=>{
 };
 
 /* ---------- dialog ---------- */
-const views={signup:fSignup,login:fLogin,reset:fReset,done:$("#adDone")};
+const fNewPw=$("#fNewPw"),fChange=$("#fChange"),fDelete=$("#fDelete");
+const views={signup:fSignup,login:fLogin,reset:fReset,done:$("#adDone"),newpw:fNewPw,bad:$("#npBad"),change:fChange,delete:fDelete};
 const tabsBar=$(".ad-tabs",dlg),note=$("#adNote");
 function show(tab){
   Object.entries(views).forEach(([k,v])=>v.hidden=k!==tab);
   tabsBar.hidden=!(tab==="signup"||tab==="login");
   $$("[data-adtab]",dlg).forEach(b=>{const on=b.dataset.adtab===tab;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
-  $("#adTitle").textContent={signup:"Create your account",login:"Welcome back",reset:"Reset your password",done:"Check your Gmail"}[tab];
+  $("#adTitle").textContent={signup:"Create your account",login:"Welcome back",reset:"Reset your password",done:"Check your Gmail",newpw:"Choose a new password",bad:"Link problem",change:"Change password",delete:"Delete account"}[tab];
   const g=$(".ad-g",dlg);if(g)g.hidden=!(tab==="signup"||tab==="login");
 }
 function openAuth(tab,msg){
-  [fSignup,fLogin,fReset].forEach(clearForm);
+  [fSignup,fLogin,fReset,fNewPw,fChange,fDelete].forEach(clearForm);
   note.hidden=!msg;note.textContent=msg||"";
   show(tab||"signup");
   if(!dlg.open){dlg.showModal?dlg.showModal():dlg.setAttribute("open","");body.classList.add("lock")}
@@ -89,10 +97,9 @@ $$("[data-auth]").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();o
 $$(".eye",dlg).forEach(b=>b.addEventListener("click",()=>{const i=$("input",b.parentElement),on=i.type==="password";i.type=on?"text":"password";b.textContent=on?"Hide":"Show";b.setAttribute("aria-label",on?"Hide password":"Show password")}));
 
 /* live password checklist */
-const pwIn=$('[name="password"]',fSignup);
-const pwLive=()=>$$(".pw-rules li",fSignup).forEach(li=>li.classList.toggle("ok",PW[li.dataset.r](pwIn.value)));
-pwIn.addEventListener("input",pwLive);
-[fSignup,fLogin,fReset,fProfile].forEach(f=>f&&$$("input",f).forEach(i=>i.addEventListener("input",()=>{if(i.name)fe(f,i.name,"")})));
+const liveRules=f=>{const i=$('[name="password"]',f),r=()=>$$(".pw-rules li",f).forEach(li=>li.classList.toggle("ok",PW[li.dataset.r](i.value)));i.addEventListener("input",r);return r};
+const pwLive=liveRules(fSignup),npLive=liveRules(fNewPw),cpLive=liveRules(fChange);
+[fSignup,fLogin,fReset,fNewPw,fChange,fDelete,fProfile].forEach(f=>f&&$$("input",f).forEach(i=>i.addEventListener("input",()=>{if(i.name)fe(f,i.name,"")})));
 
 /* ---------- Sign up ---------- */
 fSignup.addEventListener("submit",async e=>{
@@ -167,6 +174,128 @@ fReset.addEventListener("submit",async e=>{
   finally{busy(btn,false)}
 });
 
+/* ---------- New password (galing sa link sa email, dito na sa website) ---------- */
+let actionCode="",resetMail="";
+const badLink=msg=>{$("#npBadMsg").textContent=msg;show("bad")};
+fNewPw.addEventListener("submit",async e=>{
+  e.preventDefault();const f=fNewPw,btn=$("button[type=submit]",f);clearForm(f);
+  const pass=f.elements.password.value,conf=f.elements.confirm.value;let ok=true;
+  if(!pass)ok=fe(f,"password","Please create a new password.")&&ok;
+  else if(!pwOk(pass))ok=fe(f,"password","Password needs 8+ characters, an uppercase and a lowercase letter, and a number.")&&ok;
+  if(!conf)ok=fe(f,"confirm","Please retype your password.")&&ok;
+  else if(conf!==pass)ok=fe(f,"confirm","Passwords do not match.")&&ok;
+  if(!ok){focusFirstBad(f);return}
+  if(!needReady(f))return;
+  busy(btn,true);
+  try{
+    await auth.confirmPasswordReset(actionCode,pass);
+    const mail=resetMail;actionCode="";resetMail="";f.reset();npLive();
+    if(auth.currentUser)await auth.signOut().catch(()=>{});
+    openAuth("login","Password updated. Log in with your new password.");
+    fLogin.elements.email.value=mail;setTimeout(()=>fLogin.elements.password.focus(),120);
+  }catch(x){
+    const c=(x&&x.code)||"";
+    if(c==="auth/expired-action-code"||c==="auth/invalid-action-code")badLink(errText(x));
+    else{fm(f,errText(x));focusFirstBad(f)}
+  }finally{busy(btn,false)}
+});
+
+/* Firebase email links: ?mode=resetPassword|verifyEmail&oobCode=...
+   Kailangan itakda sa Firebase console: Authentication > Templates > (Password reset / Email verification) > Customize action URL = link ng website mo. */
+async function handleAction(){
+  const q=new URLSearchParams(location.search),mode=q.get("mode"),code=q.get("oobCode");
+  if(!mode||!code)return;
+  ["mode","oobCode","apiKey","lang","continueUrl"].forEach(k=>q.delete(k));
+  history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash);
+  if(auth.authStateReady)await auth.authStateReady().catch(()=>{});
+  await new Promise(r=>setTimeout(r,1000));
+  if(mode==="resetPassword"){
+    try{
+      const mail=await auth.verifyPasswordResetCode(code);
+      actionCode=code;resetMail=mail;
+      const p=$("#npFor");p.textContent="Choose a new password for ";p.append(el("b",null,mail),".");
+      fNewPw.reset();npLive();openAuth("newpw");
+    }catch(x){openAuth("bad");badLink(errText(x))}
+  }else if(mode==="verifyEmail"){
+    try{
+      await auth.applyActionCode(code);
+      if(auth.currentUser){
+        await auth.currentUser.reload();await auth.currentUser.getIdToken(true);await onUser(auth.currentUser);
+        toast("Gmail verified. Welcome!");go($("#svApp"))
+      }else openAuth("login","Your Gmail is verified. Log in to continue.");
+    }catch(x){toast(errText(x),true)}
+  }
+}
+
+/* ---------- Change password (naka-login) ---------- */
+function openChange(){
+  const u=auth&&auth.currentUser;if(!u)return;
+  const hasPw=u.providerData.some(p=>p.providerId==="password");
+  fChange.reset();cpLive();clearForm(fChange);
+  $("#cpPw").hidden=!hasPw;$("#cpGoogle").hidden=hasPw;
+  openAuth("change");
+}
+fChange.addEventListener("submit",async e=>{
+  e.preventDefault();const f=fChange,btn=$("button[type=submit]",f);clearForm(f);
+  const cur=f.elements.current.value,pass=f.elements.password.value,conf=f.elements.confirm.value;let ok=true;
+  if(!cur)ok=fe(f,"current","Please enter your current password.")&&ok;
+  if(!pass)ok=fe(f,"password","Please create a new password.")&&ok;
+  else if(!pwOk(pass))ok=fe(f,"password","Password needs 8+ characters, an uppercase and a lowercase letter, and a number.")&&ok;
+  else if(pass===cur)ok=fe(f,"password","Your new password must be different from the current one.")&&ok;
+  if(!conf)ok=fe(f,"confirm","Please retype your password.")&&ok;
+  else if(conf!==pass)ok=fe(f,"confirm","Passwords do not match.")&&ok;
+  if(!ok){focusFirstBad(f);return}
+  if(!needReady(f))return;
+  busy(btn,true);
+  try{
+    const u=auth.currentUser;
+    await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,cur));
+    await u.updatePassword(pass);
+    f.reset();cpLive();dlg.close();toast("Password changed.");
+  }catch(x){
+    if(/invalid-credential|wrong-password|invalid-login/.test((x&&x.code)||""))fe(f,"current","Current password is incorrect.");
+    else fm(f,errText(x));
+    focusFirstBad(f);
+  }finally{busy(btn,false)}
+});
+/* ---------- Delete account (soft delete: naka-mark lang sa Firestore, hindi binubura) ---------- */
+function openDelete(){
+  const u=auth&&auth.currentUser;if(!u)return;
+  const hasPw=u.providerData.some(p=>p.providerId==="password");
+  fDelete.reset();clearForm(fDelete);
+  $("#dlPw").hidden=!hasPw;$("#dlGoogle").hidden=hasPw;
+  openAuth("delete");
+}
+fDelete.addEventListener("submit",async e=>{
+  e.preventDefault();const f=fDelete,btn=$("button[type=submit]",f);clearForm(f);
+  const u=auth.currentUser,hasPw=u&&u.providerData.some(p=>p.providerId==="password"),cur=f.elements.current.value;let ok=true;
+  if(hasPw&&!cur)ok=fe(f,"current","Please enter your password.")&&ok;
+  if(!f.elements.agree.checked)ok=fe(f,"agree","Please tick the box to continue.")&&ok;
+  if(!ok){focusFirstBad(f);return}
+  if(!needReady(f))return;
+  busy(btn,true);
+  try{
+    if(hasPw)await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,cur));
+    else await u.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());
+    await db.collection("users").doc(u.uid).update({deleted:true,deletedAt:TS()});   /* mark muna, bago burahin ang login */
+    await u.delete();
+    f.reset();dlg.close();toast("Your account was deleted.");
+  }catch(x){
+    if(/invalid-credential|wrong-password|invalid-login/.test((x&&x.code)||""))fe(f,"current","Password is incorrect.");
+    else fm(f,errText(x));
+    focusFirstBad(f);
+  }finally{busy(btn,false)}
+});
+$("#delBtn").addEventListener("click",openDelete);
+
+const sendLink=async(b,f)=>{
+  busy(b,true);
+  try{await auth.sendPasswordResetEmail(auth.currentUser.email);fm(f,"We sent a link to "+auth.currentUser.email+". Open it to set a new password.",true)}
+  catch(x){fm(f,errText(x))}finally{busy(b,false)}
+};
+$("#cpSend").addEventListener("click",e=>sendLink(e.currentTarget,fChange));
+$("#cpForgot").addEventListener("click",e=>sendLink(e.currentTarget,fChange));
+
 /* ---------- Profile in Firestore ---------- */
 const TS=()=>firebase.firestore.FieldValue.serverTimestamp();
 const createProfile=(u,x)=>db.collection("users").doc(u.uid).set({name:(x.name||u.displayName||(u.email||"").split("@")[0]).slice(0,60),email:(u.email||"").toLowerCase(),phone:x.phone||"",role:"member",createdAt:TS()});
@@ -182,23 +311,55 @@ async function onUser(u){
   if(!u){stopReqs();S.profile=null;S.reqs=[];return setState("out")}
   if(!/@gmail\.com$/i.test(u.email||"")){await auth.signOut();toast("Only Gmail accounts can be used on this website.",true);return}
   try{await loadProfile(u)}catch(x){console.warn("profile",x);S.profile=S.profile||{name:u.displayName||"",email:u.email,phone:"",createdAt:null}}
+  if(S.profile&&S.profile.deleted){await auth.signOut();toast("This account was deleted.",true);return}
   if(!u.emailVerified){stopReqs();return setState("unverified")}
   setState("in");listenReqs();
 }
 function setState(st){
   S.state=st;root.dataset.auth=st;
   const out=st==="out"||st==="loading";
-  gate.hidden=st!=="out";vbox.hidden=st!=="unverified";app.hidden=st!=="in";acct.hidden=st!=="in";
+  gate.hidden=true;vbox.hidden=st!=="unverified";app.hidden=st!=="in";acct.hidden=st!=="in";
   const name=(S.profile&&S.profile.name)||(S.user&&S.user.displayName)||"";
   authBtn.textContent=out?"Log in":(first(name)?"Hi, "+first(name):"My account");
   authBtn.classList.toggle("in",!out);
+  umSet(false);
+  $("#umName").textContent=name||"My account";$("#umMail").textContent=(S.user&&S.user.email)||"";
+  $$("[data-um=account],[data-um=requests]",umPop).forEach(b=>b.hidden=st!=="in");
+  $("[data-um=verify]",umPop).hidden=st!=="unverified";
   if(st==="unverified")$("#vMail").textContent=S.user.email;
   if(st==="in"){renderProfile();fill();renderReqs();
     if(S.pending){const t=S.pending;S.pending="";setTimeout(()=>{const c=$('.card[data-open="'+t+'"]');c&&c.click()},250)}}
 }
-authBtn.addEventListener("click",()=>{
-  if(S.state==="in")go(acct);else if(S.state==="unverified")go(vbox);else openAuth("login");
+/* ---------- Nav dropdown (pag naka-login, pindutin ang pangalan) ---------- */
+const um=$("#userMenu"),umPop=$("#umPop"),umItems=()=>$$("[role=menuitem]",umPop).filter(b=>!b.hidden);
+function umSet(o,focus){
+  umPop.hidden=!o;authBtn.setAttribute("aria-expanded",o);um.classList.toggle("open",o);
+  if(o&&focus){const i=umItems()[0];i&&i.focus()}
+}
+authBtn.addEventListener("click",e=>{
+  if(S.state==="in"||S.state==="unverified")umSet(umPop.hidden,e.detail===0);else openAuth("login");
 });
+document.addEventListener("click",e=>{if(!umPop.hidden&&!um.contains(e.target))umSet(false)});
+document.addEventListener("keydown",e=>{
+  if(umPop.hidden)return;
+  if(e.key==="Escape"){umSet(false);authBtn.focus();return}
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+    e.preventDefault();const it=umItems(),i=it.indexOf(document.activeElement),d=e.key==="ArrowDown"?1:-1;
+    it[(i+d+it.length)%it.length].focus();
+  }
+});
+window.addEventListener("scroll",()=>{if(!umPop.hidden)umSet(false)},{passive:true});
+umPop.addEventListener("click",e=>{
+  const b=e.target.closest("[data-um]");if(!b)return;
+  umSet(false);
+  const a=b.dataset.um;
+  if(a==="account")go(acct);
+  else if(a==="requests")go($("#myReqs"));
+  else if(a==="verify")go(vbox);
+  else if(a==="password")openChange();
+  else if(a==="logout")logout();
+});
+$("#chpwBtn").addEventListener("click",openChange);
 
 /* logged-out visitors who press any "Rent a bus" / "Start a conversation" button */
 document.addEventListener("click",e=>{
@@ -342,6 +503,7 @@ if(sd){
 if(configured){
   firebase.initializeApp(cfg);auth=firebase.auth();db=firebase.firestore();auth.languageCode="en";
   auth.onAuthStateChanged(u=>{onUser(u).catch(x=>console.warn(x))});
+  handleAction().catch(x=>console.warn("action",x));
 }else{
   if(typeof firebase==="undefined")console.warn("Firebase SDK did not load.");
   setState("out");

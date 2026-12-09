@@ -362,3 +362,30 @@ input[aria-invalid="true"]{border-color:var(--red)}
 @media(prefers-reduced-motion:reduce){.adlg[open]{animation:none}}
 
 .count{white-space:nowrap}
+/* ===== Nav dropdown (My account menu) ===== */
+.um{position:relative;flex:none}
+.au.in::after{content:"";display:inline-block;width:7px;height:7px;margin:-3px 0 0 9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .3s var(--ease);vertical-align:middle}
+.um.open .au.in::after{transform:rotate(-135deg);margin-top:3px}
+.um-pop{position:absolute;right:0;top:calc(100% + 12px);z-index:70;width:min(270px,calc(100vw - 24px));padding:8px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 50px -18px rgba(31,23,16,.5);transform-origin:top right;animation:umIn .28s var(--ease) both}
+.um-pop[hidden]{display:none}
+@keyframes umIn{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+.um-head{display:flex;flex-direction:column;gap:2px;padding:10px 12px 12px;margin-bottom:6px;border-bottom:1px solid var(--line);line-height:1.25}
+.um-head b{font-weight:800;font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.um-head span{font-size:.8rem;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.um-pop [role=menuitem]{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border:0;border-radius:12px;background:none;color:var(--ink);font:600 .94rem "Bricolage Grotesque",sans-serif;text-align:left;cursor:pointer;transition:background .2s}
+.um-pop [role=menuitem][hidden]{display:none}
+.um-pop [role=menuitem]:hover,.um-pop [role=menuitem]:focus-visible{background:var(--blush);outline:0}
+.um-pop [role=menuitem] svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;color:var(--mute)}
+.um-pop .um-out{margin-top:6px;border-top:1px solid var(--line);border-radius:0 0 12px 12px;color:#8a2a1a}
+.um-pop .um-out svg{color:#8a2a1a}
+.adlg #npBad{display:grid;gap:16px;margin-top:16px}
+.adlg #npBad[hidden]{display:none}
+.adlg #fChange [hidden]{display:none}
+.adlg #cpPw,.adlg #cpGoogle{display:grid;gap:14px}
+@media(prefers-reduced-motion:reduce){.um-pop{animation:none}}
+
+/* ===== Delete account ===== */
+.btn.danger{background:#8a2a1a;color:#fff;box-shadow:none}
+.btn.danger:hover{background:#6f2013}
+.del-lnk{display:block;margin:16px auto 0;font-size:.82rem;font-weight:600}
+.adlg #fDelete [hidden]{display:none}
