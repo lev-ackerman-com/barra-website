@@ -6,6 +6,7 @@
    Password reset / email verify links ay dito na rin binubuksan (hindi na sa firebaseapp.com page).
    Nav dropdown (My account, My requests, Change password, Log out).
    Sign up: First name + Last name + Username. Log in: Username O Gmail (usernames/{username} -> email lookup sa Firestore).
+   Auth dialog v2: loading state sa button, shake pag may mali, success animation (check + confetti + bus), password strength bar, animated na close.
    Hiwalay na file. Ang main.js ay tatawag lang sa window.Barra.saveRequest(form). */
 (()=>{
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -31,7 +32,26 @@ const sendReset=async email=>{
 let tt;
 const toast=(t,err)=>{const e=$("#toast");if(!e)return;e.textContent=t;e.className="toast show"+(err?" err":"");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),5200)};
 const go=el=>{if(!el)return;if(body.classList.contains("page-account")&&!acct.contains(el))showAccount(false);window.__stopSmooth&&window.__stopSmooth();const nv=$("#nav");scrollTo({top:el.getBoundingClientRect().top+scrollY-(nv?nv.offsetHeight:70)-18,behavior:"smooth"})};
-const busy=(b,on)=>{if(!b)return;b.disabled=on;b.classList.toggle("busy",on)};
+const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+/* busy: nagiging "loading" ang button (spinner + bagong text), dim ang form, may gumagalaw na bar sa taas ng dialog */
+const busy=(b,on)=>{
+  if(!b)return;
+  b.disabled=on;b.classList.toggle("busy",on);
+  const f=b.closest&&b.closest("#authDlg form"),box=$(".ad-in",dlg);
+  if(f){f.classList.toggle("loading",on);f.setAttribute("aria-busy",on)}
+  if(box&&(f||b.classList.contains("gbtn")))box.classList.toggle("loading",on);
+  clearTimeout(b._bt);
+  if(b.dataset.busy){
+    if(on){
+      if(b._o==null)b._o=b.innerHTML;
+      b.innerHTML='<span class="sp"></span><span class="bt"></span>';$(".bt",b).textContent=b.dataset.busy;
+      if(b.dataset.busy2)b._bt=setTimeout(()=>{const t=$(".bt",b);if(t){t.style.animation="none";void t.offsetWidth;t.style.animation="";t.textContent=b.dataset.busy2}},1300);
+    }else if(b._o!=null){b.innerHTML=b._o;b._o=null}
+  }
+};
+/* shake ang form pag may mali */
+const shake=f=>{if(!f||reduceMotion)return;f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake")};
 const first=n=>(n||"").trim().split(/\s+/)[0]||"";
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 
@@ -48,9 +68,9 @@ const pwOk=p=>Object.values(PW).every(f=>f(p));
 const MSG_GMAIL="Please use your Gmail address, like name@gmail.com. Other email providers are not accepted.";
 
 const fe=(f,name,msg)=>{const s=$('.fe[data-for="'+name+'"]',f),i=$('[name="'+name+'"]',f);if(s)s.textContent=msg||"";if(i)i.setAttribute("aria-invalid",msg?"true":"false");return !msg};
-const fm=(f,msg,ok)=>{const m=$(".af-msg",f);if(!m)return;m.textContent=msg||"";m.className="af-msg"+(msg?(ok?" ok":" err"):"")};
+const fm=(f,msg,ok)=>{const m=$(".af-msg",f);if(!m)return;m.textContent=msg||"";m.className="af-msg"+(msg?(ok?" ok":" err"):"");if(msg&&!ok)shake(f)};
 const clearForm=f=>{$$(".fe",f).forEach(s=>s.textContent="");$$("[aria-invalid]",f).forEach(i=>i.removeAttribute("aria-invalid"));fm(f,"")};
-const focusFirstBad=f=>{const i=$('[aria-invalid="true"]',f);i&&i.focus()};
+const focusFirstBad=f=>{const i=$('[aria-invalid="true"]',f);if(i){i.focus();shake(f)}};
 
 const errText=e=>{
   const c=(e&&e.code)||"";
@@ -87,35 +107,81 @@ const needReady=f=>{
 /* ---------- dialog ---------- */
 const fNewPw=$("#fNewPw"),fChange=$("#fChange"),fDelete=$("#fDelete"),fSetPw=$("#fSetPw");
 const views={signup:fSignup,login:fLogin,reset:fReset,done:$("#adDone"),newpw:fNewPw,bad:$("#npBad"),change:fChange,delete:fDelete,setpw:fSetPw};
-const tabsBar=$(".ad-tabs",dlg),note=$("#adNote");
+const tabsBar=$(".ad-tabs",dlg),note=$("#adNote"),sub=$("#adSub"),okEl=$("#adOk"),adIn=$(".ad-in",dlg),adPane=$("#adPane");
+const SUB={signup:"It only takes a minute. Free for every passenger.",login:"Log in to follow your requests and send new ones.",done:""};
 function show(tab){
   Object.entries(views).forEach(([k,v])=>v.hidden=k!==tab);
   tabsBar.hidden=!(tab==="signup"||tab==="login");
+  dlg.dataset.v={signup:"signup",done:"signup",login:"login",reset:"login",newpw:"login",bad:"login"}[tab]||"plain";
   $$("[data-adtab]",dlg).forEach(b=>{const on=b.dataset.adtab===tab;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
   $("#adTitle").textContent={signup:"Create your account",login:"Welcome back",reset:"Reset your password",done:"Check your Gmail",newpw:"Choose a new password",bad:"Link problem",change:"Change password",delete:"Delete account",setpw:"Set a password"}[tab];
   const g=$(".ad-g",dlg);if(g)g.hidden=!(tab==="signup"||tab==="login");
+  if(sub){sub.textContent=SUB[tab]||"";sub.hidden=!SUB[tab]}
+  if(adPane)adPane.scrollTop=0;
 }
+/* isara na may animation */
+function shut(){
+  if(!dlg.open)return;
+  if(reduceMotion){dlg.close();return}
+  dlg.classList.add("out");
+  setTimeout(()=>{dlg.classList.remove("out");dlg.close()},230);
+}
+/* success splash: lumalaki mula sa button, may check, confetti at bus */
+const CF=["#f2b705","#ffffff","#e0472b","#ffd86b","#ffb4a2"];
+function burst(){
+  const box=$("#okCf");if(!box||reduceMotion)return;
+  box.replaceChildren(...Array.from({length:34},(_,k)=>{
+    const p=document.createElement("i"),a=Math.random()*Math.PI*2,d=90+Math.random()*190;
+    p.style.cssText="--dx:"+Math.round(Math.cos(a)*d)+"px;--dy:"+Math.round(Math.sin(a)*d*.8-30+Math.random()*90)+"px;--r:"+Math.round(Math.random()*720-360)+"deg;--c:"+CF[k%CF.length]+";--w:"+(5+Math.round(Math.random()*5))+"px;--h:"+(8+Math.round(Math.random()*8))+"px;--t:"+(1.1+Math.random()*.7).toFixed(2)+"s;--dl:"+(1.05+Math.random()*.25).toFixed(2)+"s";
+    return p;
+  }));
+}
+async function celebrate(title,subtitle,btn,ms){
+  ms=ms||1900;
+  const r=adIn.getBoundingClientRect(),b=btn&&btn.getBoundingClientRect();
+  okEl.style.setProperty("--ox",b?Math.round(b.left+b.width/2-r.left)+"px":"50%");
+  okEl.style.setProperty("--oy",b?Math.round(b.top+b.height/2-r.top)+"px":"70%");
+  okEl.style.setProperty("--d",ms+"ms");
+  $("#okTitle").textContent=title;$("#okSub").textContent=subtitle;
+  burst();okEl.classList.remove("on");void okEl.offsetWidth;okEl.classList.add("on");
+  await wait(reduceMotion?500:ms+900);
+}
+const hideOk=()=>okEl.classList.remove("on");
 function openAuth(tab,msg){
   [fSignup,fLogin,fReset,fNewPw,fChange,fDelete,fSetPw].forEach(clearForm);
   note.hidden=!msg;note.textContent=msg||"";
+  okEl.style.transition="none";hideOk();void okEl.offsetWidth;okEl.style.transition="";dlg.classList.remove("out");
   show(tab||"signup");
   if(!dlg.open){dlg.showModal?dlg.showModal():dlg.setAttribute("open","");body.classList.add("lock")}
   setTimeout(()=>{const i=$("input:not([type=hidden]):not([type=checkbox])",views[tab||"signup"]);i&&i.focus({preventScroll:true})},60);
 }
 dlg.addEventListener("close",()=>body.classList.remove("lock"));
-dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
-$(".ad-x",dlg).addEventListener("click",()=>dlg.close());
+dlg.addEventListener("click",e=>{if(e.target===dlg)shut()});
+$(".ad-x",dlg).addEventListener("click",shut);
 $$("[data-adtab]",dlg).forEach(b=>b.addEventListener("click",()=>{[fSignup,fLogin].forEach(clearForm);show(b.dataset.adtab)}));
 $$("[data-adgo]",dlg).forEach(b=>b.addEventListener("click",()=>{clearForm(fLogin);clearForm(fReset);show(b.dataset.adgo)}));
 $$("[data-auth]").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();openAuth(b.dataset.auth==="login"?"login":"signup")}));
 
 /* show / hide password */
-$$(".eye",dlg).forEach(b=>b.addEventListener("click",()=>{const i=$("input",b.parentElement),on=i.type==="password";i.type=on?"text":"password";b.textContent=on?"Hide":"Show";b.setAttribute("aria-label",on?"Hide password":"Show password")}));
+$$(".eye",dlg).forEach(b=>b.addEventListener("click",()=>{const i=$("input",b.parentElement),on=i.type==="password";i.type=on?"text":"password";b.classList.toggle("on",on);b.setAttribute("aria-label",on?"Hide password":"Show password");i.focus({preventScroll:true})}));
 
 /* live password checklist */
-const liveRules=f=>{const i=$('[name="password"]',f),r=()=>$$(".pw-rules li",f).forEach(li=>li.classList.toggle("ok",PW[li.dataset.r](i.value)));i.addEventListener("input",r);return r};
+const liveRules=f=>{
+  const i=$('[name="password"]',f),ul=$(".pw-rules",f),
+  r=()=>{let n=0;$$(".pw-rules li",f).forEach(li=>{const ok=PW[li.dataset.r](i.value);if(ok)n++;li.classList.toggle("ok",ok)});if(ul){ul.dataset.lv=i.value?n:0;ul.style.setProperty("--s",i.value?n/4:0)}};
+  i.addEventListener("input",r);return r};
+/* check ang icon ng Confirm password pag magkapareho */
+[fSignup,fNewPw,fChange,fSetPw].forEach(f=>{const p=$('[name="password"]',f),c=$('[name="confirm"]',f);if(!p||!c)return;const m=()=>c.parentElement.classList.toggle("match",!!c.value&&c.value===p.value);p.addEventListener("input",m);c.addEventListener("input",m)});
 const pwLive=liveRules(fSignup),npLive=liveRules(fNewPw),cpLive=liveRules(fChange),spLive=liveRules(fSetPw);
 [fSignup,fLogin,fReset,fNewPw,fChange,fDelete,fSetPw,fProfile].forEach(f=>f&&$$("input",f).forEach(i=>i.addEventListener("input",()=>{if(i.name)fe(f,i.name,"")})));
+
+/* ripple sa mga button ng dialog */
+dlg.addEventListener("pointerdown",e=>{
+  const b=e.target.closest(".btn");if(!b||b.disabled||reduceMotion)return;
+  const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*1.6,s=document.createElement("span");
+  s.className="rp";s.style.cssText="width:"+d+"px;height:"+d+"px;left:"+(e.clientX-r.left-d/2)+"px;top:"+(e.clientY-r.top-d/2)+"px";
+  b.append(s);setTimeout(()=>s.remove(),700);
+});
 
 /* ---------- Sign up ---------- */
 fSignup.addEventListener("submit",async e=>{
@@ -163,14 +229,16 @@ fSignup.addEventListener("submit",async e=>{
     S.signingUp=false;await onUser(auth.currentUser);
     $("#adMail").textContent=email;
     $("#adSentErr").hidden=sent;
-    f.reset();pwLive();show("done");
+    busy(btn,false);
+    await celebrate("Account created!","Sending a verification link to your Gmail…",btn,1700);
+    f.reset();pwLive();$$(".pw.match",f).forEach(p=>p.classList.remove("match"));show("done");setTimeout(hideOk,150);
   }catch(x){
     S.signingUp=false;
     if(x&&x.code==="auth/email-already-in-use")fe(f,"email",errText(x));else fm(f,errText(x));
     focusFirstBad(f);
   }finally{S.signingUp=false;busy(btn,false)}
 });
-$("#adDoneBtn").addEventListener("click",()=>{dlg.close();setTimeout(()=>S.state==="in"?openAccount("profile"):go(vbox),150)});
+$("#adDoneBtn").addEventListener("click",()=>{shut();setTimeout(()=>S.state==="in"?openAccount("profile"):go(vbox),150)});
 
 /* ---------- Log in ---------- */
 fLogin.addEventListener("submit",async e=>{
@@ -192,8 +260,11 @@ fLogin.addEventListener("submit",async e=>{
       if(!snap.exists){fm(f,MSG_BAD);return}
       email=String(snap.data().email||"").toLowerCase();
     }
-    await auth.signInWithEmailAndPassword(email,pass);
-    f.reset();dlg.close();
+    const cred=await auth.signInWithEmailAndPassword(email,pass);
+    const nm=first((cred&&cred.user&&cred.user.displayName)||"");
+    busy(btn,false);
+    await celebrate(nm?"Welcome back, "+nm+"!":"Welcome back!","Taking you to your account…",btn,1500);
+    f.reset();shut();setTimeout(hideOk,400);
   }catch(x){fm(f,errText(x))}
   finally{busy(btn,false)}
 });
@@ -202,7 +273,13 @@ fLogin.addEventListener("submit",async e=>{
 $$(".gbtn",dlg).forEach(b=>b.addEventListener("click",async()=>{
   const f=!fSignup.hidden?fSignup:fLogin;if(!needReady(f))return;
   busy(b,true);
-  try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());dlg.close()}
+  try{
+    const cred=await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    const nm=first((cred&&cred.user&&cred.user.displayName)||"");
+    busy(b,false);
+    await celebrate(nm?"Welcome, "+nm+"!":"Welcome!","Signed in with Google.",b,1500);
+    shut();setTimeout(hideOk,400);
+  }
   catch(x){if(!/popup-closed|cancelled-popup/.test((x&&x.code)||""))fm(f,errText(x))}
   finally{busy(b,false)}
 }));
@@ -296,7 +373,7 @@ fChange.addEventListener("submit",async e=>{
     const u=auth.currentUser;
     await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,cur));
     await u.updatePassword(pass);
-    f.reset();cpLive();dlg.close();toast("Password changed.");
+    f.reset();cpLive();shut();toast("Password changed.");
   }catch(x){
     if(/invalid-credential|wrong-password|invalid-login/.test((x&&x.code)||""))fe(f,"current","Current password is incorrect.");
     else fm(f,errText(x));
@@ -324,7 +401,7 @@ fDelete.addEventListener("submit",async e=>{
     else await u.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());
     await db.collection("users").doc(u.uid).update({deleted:true,deletedAt:TS()});   /* mark muna, bago burahin ang login */
     await u.delete();
-    f.reset();dlg.close();toast("Your account was deleted.");
+    f.reset();shut();toast("Your account was deleted.");
   }catch(x){
     if(/invalid-credential|wrong-password|invalid-login/.test((x&&x.code)||""))fe(f,"current","Password is incorrect.");
     else fm(f,errText(x));
@@ -358,7 +435,7 @@ fSetPw.addEventListener("submit",async e=>{
       if(x&&x.code==="auth/requires-recent-login"){await u.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());await u.linkWithCredential(cred)}
       else throw x;
     }
-    f.reset();spLive();dlg.close();refreshPwLabels();toast("Password set. You can now log in with Google or with your Gmail and password.");
+    f.reset();spLive();shut();refreshPwLabels();toast("Password set. You can now log in with Google or with your Gmail and password.");
   }catch(x){fm(f,errText(x));focusFirstBad(f)}
   finally{busy(btn,false)}
 });
