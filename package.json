@@ -3,11 +3,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "deploy": "npm run build && wrangler deploy"
   },
   "devDependencies": {
     "esbuild": "^0.24.0",
     "html-minifier-terser": "^7.2.0",
-    "javascript-obfuscator": "^4.1.1"
+    "javascript-obfuscator": "^4.1.1",
+    "wrangler": "^4.0.0"
+  },
+  "dependencies": {
+    "worker-mailer": "^1.2.0"
   }
 }

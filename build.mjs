@@ -22,7 +22,7 @@ import { minify } from 'html-minifier-terser';
 import JavaScriptObfuscator from 'javascript-obfuscator';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(ROOT, 'dist');
-const SKIP = new Set(['dist', 'node_modules', 'tools', 'build.mjs', 'package.json', 'package-lock.json', 'README.md', 'firestore.rules', '.git', '.gitignore', '.DS_Store']);
+const SKIP = new Set(['dist', 'node_modules', 'tools', 'build.mjs', 'package.json', 'package-lock.json', 'README.md', 'firestore.rules', 'worker', 'wrangler.jsonc', '.dev.vars', '.git', '.gitignore', '.DS_Store']);
 const hash = (s) => createHash('sha1').update(s).digest('hex').slice(0, 8);
 const read = (r) => readFile(path.join(ROOT, r), 'utf8');
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

@@ -19,9 +19,14 @@ const dlg=$("#authDlg"),authBtn=$("#authBtn"),gate=$("#svGate"),vbox=$("#svVerif
 const fSignup=$("#fSignup"),fLogin=$("#fLogin"),fReset=$("#fReset"),fProfile=$("#fProfile");
 if(!dlg||!fSignup)return;
 
-/* Firebase hindi pinapayagan ang "Customize action URL" sa project na ito (EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED).
-   Alternatibo: ibigay ang website URL sa bawat email para ibalik ng Firebase ang user dito (may mode at oobCode). */
+/* Para sa verify email lang ito (Firebase pa rin ang nagpapadala). Ang password reset ay dumadaan na sa sendReset() sa baba. */
 const ACS=()=>/^https?:$/.test(location.protocol)?{url:location.origin+location.pathname,handleCodeInApp:true}:undefined;
+/* Sariling reset email: Worker (/api/send-reset) ang gumagawa ng link at nagpapadala sa SMTP mo */
+const sendReset=async email=>{
+  let r;try{r=await fetch("/api/send-reset",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email})})}
+  catch{throw {code:"auth/network-request-failed"}}
+  if(!r.ok)throw {code:"custom/send-failed"};
+};
 /* ---------- small helpers ---------- */
 let tt;
 const toast=(t,err)=>{const e=$("#toast");if(!e)return;e.textContent=t;e.className="toast show"+(err?" err":"");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),5200)};
@@ -209,8 +214,8 @@ fReset.addEventListener("submit",async e=>{
   if(!GMAIL.test(email)){fe(f,"email",email?MSG_GMAIL:"Please enter your Gmail.");focusFirstBad(f);return}
   if(!needReady(f))return;
   busy(btn,true);
-  try{await auth.sendPasswordResetEmail(email,ACS());fm(f,"If this Gmail has an account, a reset link is on its way. Check your inbox and spam folder.",true)}
-  catch(x){/* hindi sinasabi kung may account o wala */fm(f,(x&&x.code==="auth/network-request-failed")?errText(x):"If this Gmail has an account, a reset link is on its way. Check your inbox and spam folder.",!(x&&x.code==="auth/network-request-failed"))}
+  try{await sendReset(email);fm(f,"If this Gmail has an account, a reset link is on its way. Check your inbox and spam folder.",true)}
+  catch(x){fm(f,(x&&x.code==="auth/network-request-failed")?errText(x):"We could not send the email right now. Please try again in a moment.")}
   finally{busy(btn,false)}
 });
 
@@ -330,7 +335,7 @@ $("#delBtn").addEventListener("click",openDelete);
 
 const sendLink=async(b,f)=>{
   busy(b,true);
-  try{await auth.sendPasswordResetEmail(auth.currentUser.email,ACS());fm(f,"We sent a link to "+auth.currentUser.email+". Open it to set a new password.",true)}
+  try{await sendReset(auth.currentUser.email);fm(f,"We sent a link to "+auth.currentUser.email+". Open it to set a new password.",true)}
   catch(x){fm(f,errText(x))}finally{busy(b,false)}
 };
 $("#cpForgot").addEventListener("click",e=>sendLink(e.currentTarget,fChange));
