@@ -903,3 +903,5 @@ body.page-account #account>.head>p:last-child{max-width:46ch;margin-top:12px;col
 /* walang nakikitang scroll bar (gumagana pa rin ang pag-scroll gamit ang mouse wheel, touch at keyboard) */
 html,body,.ad-pane,*{scrollbar-width:none;-ms-overflow-style:none}
 *::-webkit-scrollbar,::-webkit-scrollbar{display:none;width:0;height:0}
+.fe.ok{color:#2c6612}
+.fe.chk{color:var(--mute);font-weight:500}

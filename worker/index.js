@@ -1,6 +1,7 @@
 /* Cloudflare Worker: sariling emails ng Barra's (password reset + verify Gmail)
    POST /api/send-reset   { "email": "name@gmail.com" }      -> password reset email
    POST /api/send-verify  { "idToken": "<Firebase ID token>" } -> verify-Gmail email (para sa naka-login na user lang)
+   POST /api/check-email  { "email": "name@gmail.com" }       -> { ok:true, taken:true|false }  (live check habang nagta-type sa Sign up)
    1) kumuha ng Google access token gamit ang Firebase service account (Admin)
    2) gumawa ng password-reset code (Identity Toolkit, parehong ginagamit ng Firebase Admin SDK)
    3) buuin ang link papunta sa MISMONG website mo:  SITE_URL/?mode=resetPassword&oobCode=...
@@ -17,8 +18,10 @@ const b64u = (buf) =>
   btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const b64uText = (s) => b64u(new TextEncoder().encode(s));
 
+let tokenCache = { t: "", exp: 0 };   /* itabi ang token (1 oras) para hindi gumawa ng bago sa bawat request */
 async function getAccessToken(sa) {
   const now = Math.floor(Date.now() / 1000);
+  if (tokenCache.t && tokenCache.exp > now + 120) return tokenCache.t;
   const head = b64uText(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const claim = b64uText(JSON.stringify({
     iss: sa.client_email,
@@ -41,6 +44,7 @@ async function getAccessToken(sa) {
   });
   const j = await r.json();
   if (!j.access_token) throw new Error("token: " + JSON.stringify(j));
+  tokenCache = { t: j.access_token, exp: now + (Number(j.expires_in) || 3600) };
   return j.access_token;
 }
 
@@ -87,12 +91,12 @@ const MAIL = {
     text: (link) => `Reset your Barra's password\n\nOpen this link to choose a new password:\n${link}\n\nThe link works once and expires in about an hour. If you did not ask for this, ignore this email.`
   },
   verify: {
-    subject: "Verify your Gmail for Barra's",
-    title: "Verify your Gmail",
-    intro: "Welcome to Barra's! Press the button below to confirm this Gmail address and finish setting up your account.",
+    subject: "Verify your Email for Barra's",
+    title: "Verify your Email",
+    intro: "Welcome to Barra's! Press the button below to confirm this Email address and finish setting up your account.",
     button: "Verify Email",
     note: "If you did not create a Barra's account, you can ignore this email. No account will be activated without this step.",
-    text: (link) => `Verify your Gmail for Barra's\n\nOpen this link to confirm your Gmail and finish setting up your account:\n${link}\n\nIf you did not create a Barra's account, ignore this email.`
+    text: (link) => `Verify your Email for Barra's\n\nOpen this link to confirm your Email and finish setting up your account:\n${link}\n\nIf you did not create a Barra's account, ignore this email.`
   }
 };
 
@@ -208,11 +212,49 @@ async function sendVerify(request, env) {
   return json({ ok: true });
 }
 
+/* ---------- POST /api/check-email ----------
+   Sinasabi lang kung may account na ang Gmail (para sa live check sa Sign up). Walang ibang impormasyon na ibinibigay. */
+const hits = new Map();   /* simpleng limit bawat IP: 40 request kada minuto (sa isang Worker instance) */
+function limited(ip) {
+  const now = Date.now(), h = (hits.get(ip) || []).filter((t) => now - t < 60000);
+  h.push(now); hits.set(ip, h);
+  if (hits.size > 500) for (const [k, v] of hits) if (!v.some((t) => now - t < 60000)) hits.delete(k);
+  return h.length > 40;
+}
+async function checkEmail(request, env) {
+  if (request.method !== "POST") return json({ ok: false }, 405);
+  const site = String(env.SITE_URL || "").replace(/\/+$/, "");
+  const origin = request.headers.get("origin");
+  if (origin && origin !== site) return json({ ok: false, error: "origin" }, 403);
+  if (limited(request.headers.get("cf-connecting-ip") || "x")) return json({ ok: false, error: "slow" }, 429);
+
+  let email = "";
+  try { email = String((await request.json()).email || "").trim().toLowerCase(); } catch { /* wala */ }
+  if (!GMAIL.test(email)) return json({ ok: false, error: "email" }, 400);
+
+  try {
+    const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
+    const token = await getAccessToken(sa);
+    const r = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${sa.project_id}/accounts:lookup`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + token },
+      body: JSON.stringify({ email: [email] })
+    });
+    const j = await r.json();
+    if (!r.ok) { console.error("check-email", JSON.stringify(j)); return json({ ok: false, error: "server" }, 502); }
+    return json({ ok: true, taken: !!(j.users && j.users.length) });
+  } catch (e) {
+    console.error("check-email", e && e.message);
+    return json({ ok: false, error: "server" }, 502);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/send-reset") return sendReset(request, env);
     if (url.pathname === "/api/send-verify") return sendVerify(request, env);
+    if (url.pathname === "/api/check-email") return checkEmail(request, env);
     return env.ASSETS.fetch(request);
   }
 };

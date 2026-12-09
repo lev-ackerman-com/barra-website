@@ -75,11 +75,11 @@ const MSG_BAD="Incorrect username, email or password.";
 const splitName=n=>{const p=(n||"").trim().split(/\s+/).filter(Boolean);return p.length>1?{f:p.slice(0,-1).join(" "),l:p[p.length-1]}:{f:p[0]||"",l:""}};
 const PW={len:p=>p.length>=8&&p.length<=64,up:p=>/[A-Z]/.test(p),low:p=>/[a-z]/.test(p),num:p=>/\d/.test(p)};
 const pwOk=p=>Object.values(PW).every(f=>f(p));
-const MSG_GMAIL="Please use your Gmail address, like name@gmail.com. Other email providers are not accepted.";
+const MSG_GMAIL="Please use your Gmail address, other email providers are not accepted.";
 
-const fe=(f,name,msg)=>{const s=$('.fe[data-for="'+name+'"]',f),i=$('[name="'+name+'"]',f);if(s)s.textContent=msg||"";if(i)i.setAttribute("aria-invalid",msg?"true":"false");return !msg};
+const fe=(f,name,msg)=>{const s=$('.fe[data-for="'+name+'"]',f),i=$('[name="'+name+'"]',f);if(s){s.textContent=msg||"";s.className="fe"}if(i)i.setAttribute("aria-invalid",msg?"true":"false");return !msg};
 const fm=(f,msg,ok)=>{const m=$(".af-msg",f);if(!m)return;m.textContent=msg||"";m.className="af-msg"+(msg?(ok?" ok":" err"):"");if(msg){m.scrollIntoView({block:"nearest",behavior:reduceMotion?"auto":"smooth"});if(!ok)shake(f)}};
-const clearForm=f=>{clearTimeout(f._sk);f.classList.remove("shake");$$(".fe",f).forEach(s=>s.textContent="");$$("[aria-invalid]",f).forEach(i=>i.removeAttribute("aria-invalid"));fm(f,"")};
+const clearForm=f=>{clearTimeout(f._sk);f.classList.remove("shake");$$(".fe",f).forEach(s=>{s.textContent="";s.className="fe"});$$("[aria-invalid]",f).forEach(i=>i.removeAttribute("aria-invalid"));fm(f,"")};
 const focusFirstBad=f=>{const i=$('[aria-invalid="true"]',f);if(i){i.focus();shake(f)}};
 
 const errText=e=>{
@@ -185,6 +185,44 @@ const liveRules=f=>{
 [fSignup,fNewPw,fChange,fSetPw].forEach(f=>{const p=$('[name="password"]',f),c=$('[name="confirm"]',f);if(!p||!c)return;const m=()=>c.parentElement.classList.toggle("match",!!c.value&&c.value===p.value);p.addEventListener("input",m);c.addEventListener("input",m)});
 const pwLive=liveRules(fSignup),npLive=liveRules(fNewPw),cpLive=liveRules(fChange),spLive=liveRules(fSetPw);
 [fSignup,fLogin,fReset,fNewPw,fChange,fDelete,fSetPw,fProfile].forEach(f=>f&&$$("input",f).forEach(i=>i.addEventListener("input",()=>{if(i.name)fe(f,i.name,"")})));
+
+/* ---------- Live check habang nagta-type sa Sign up: username at Gmail ---------- */
+const liveCheck=(name,test)=>{
+  const i=$('[name="'+name+'"]',fSignup),s=$('.fe[data-for="'+name+'"]',fSignup);if(!i||!s)return;
+  let t,n=0;
+  const say=(msg,kind)=>{s.textContent=msg||"";s.className="fe"+(kind?" "+kind:"");i.setAttribute("aria-invalid",kind==="bad"?"true":"false")};
+  i.addEventListener("input",()=>{
+    clearTimeout(t);const my=++n;say("");
+    t=setTimeout(async()=>{
+      const v=i.value.trim().toLowerCase();if(!v||!configured)return;
+      let r=null;
+      try{r=await test(v,()=>my===n&&say("Checking…","chk"))}catch(x){console.warn("live check",name,x)}
+      if(my!==n)return;
+      say(r&&r.msg,r&&r.kind);
+    },550);
+  });
+};
+liveCheck("username",async(v,busyMsg)=>{
+  if(v.length<3)return null;
+  if(!USER.test(v)||/\.\./.test(v))return {kind:"bad",msg:MSG_USER};
+  busyMsg();
+  const snap=await db.collection("usernames").doc(v).get();
+  return snap.exists?{kind:"bad",msg:"That username is already taken. Please try another."}:{kind:"ok",msg:"\u2713 This username is available."};
+});
+liveCheck("email",async(v,busyMsg)=>{
+  if(!GMAIL.test(v)){
+    const at=v.indexOf("@");
+    if(at<0)return null;                                    /* hindi pa tapos mag-type */
+    const dom=v.slice(at+1);
+    if(!"gmail.com".startsWith(dom)||v.split("@").length>2)return {kind:"bad",msg:MSG_GMAIL};
+    return dom==="gmail.com"?{kind:"bad",msg:MSG_GMAIL}:null;
+  }
+  busyMsg();
+  const r=await fetch("/api/check-email",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:v})});
+  if(!r.ok)return null;                                     /* kung hindi masuri, wala munang sasabihin (susuriin pa rin pag Create account) */
+  const j=await r.json();
+  return j.taken?{kind:"bad",msg:"This Gmail is already registered. Please log in instead."}:{kind:"ok",msg:"\u2713 This Gmail is available."};
+});
 
 /* ripple sa mga button ng dialog */
 dlg.addEventListener("pointerdown",e=>{
