@@ -48,7 +48,7 @@
         <button type="button" role="menuitem" data-um="account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>My account</button>
         <button type="button" role="menuitem" data-um="requests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>My requests</button>
         <button type="button" role="menuitem" data-um="verify" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-3zM8.5 12l2.5 2.5 4.5-5"/></svg>Verify my Gmail</button>
-        <button type="button" role="menuitem" data-um="password"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Change password</button>
+        <button type="button" role="menuitem" data-um="password"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Change password</span></button>
         <button type="button" role="menuitem" class="um-out" data-um="logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>Log out</button>
       </div>
     </div>
@@ -205,7 +205,7 @@
 </section>
 
 <section id="account" class="wrap" hidden>
-  <div class="head"><p class="idx">Members / My account</p><h2>Hello, <em id="acName">there.</em></h2><p>Your profile and every request you have sent to our team.</p></div>
+  <div class="head"><a class="acct-back" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Back to home</a><p class="idx">Members / My account</p><h2>Hello, <em id="acName">there.</em></h2><p>Your profile and every request you have sent to our team.</p></div>
   <div class="acct">
     <aside class="acard">
       <div class="acard-top"><div class="av" id="acAv" aria-hidden="true">B</div><div><b>My profile</b><span class="vbadge">Gmail verified</span></div></div>
@@ -362,10 +362,15 @@
         <button class="btn" type="submit">Update password</button>
         <button class="lnk fp" type="button" id="cpForgot">I forgot my current password</button>
       </div>
-      <div id="cpGoogle" hidden>
-        <p class="ad-p">This account signs in with Google, so it has no Barra's password yet. We can email you a link to set one. After that you can log in with either.</p>
-        <button class="btn" type="button" id="cpSend">Email me a link</button>
-      </div>
+      <p class="af-msg" role="alert"></p>
+    </form>
+
+    <form id="fSetPw" novalidate hidden>
+      <p class="ad-p">You signed in with Google, so you do not have a Barra's password yet. Set one here and you can log in with either.</p>
+      <label>New password<span class="pw"><input name="password" type="password" autocomplete="new-password" maxlength="64" placeholder="At least 8 characters"><button type="button" class="eye" aria-label="Show password">Show</button></span><span class="fe" data-for="password" role="alert"></span></label>
+      <ul class="pw-rules" aria-label="Password rules"><li data-r="len">8+ characters</li><li data-r="up">Uppercase</li><li data-r="low">Lowercase</li><li data-r="num">Number</li></ul>
+      <label>Confirm password<span class="pw"><input name="confirm" type="password" autocomplete="new-password" maxlength="64" placeholder="Type it again"><button type="button" class="eye" aria-label="Show password">Show</button></span><span class="fe" data-for="confirm" role="alert"></span></label>
+      <button class="btn" type="submit">Set password</button>
       <p class="af-msg" role="alert"></p>
     </form>
 

@@ -389,3 +389,25 @@ input[aria-invalid="true"]{border-color:var(--red)}
 .btn.danger:hover{background:#6f2013}
 .del-lnk{display:block;margin:16px auto 0;font-size:.82rem;font-weight:600}
 .adlg #fDelete [hidden]{display:none}
+
+/* ===== My account as its own page ===== */
+body.page-account main>:not(#account){display:none!important}
+body.page-account .rd,body.page-account .rd-term,body.page-account .rd-bus{display:none!important}
+body.page-account #account{display:block;max-width:1180px;min-height:72vh;margin:0 auto;padding-top:128px;padding-bottom:70px}
+body.page-account #account[hidden]{display:none!important}
+body.page-account .count,body.page-account #menu .ind{display:none}
+body.page-account .nav{background:rgba(244,236,225,.86);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);color:var(--ink);box-shadow:0 1px 0 var(--line);padding:11px 5vw}
+body.page-account .nav #menu{background:rgba(31,23,16,.05);border-color:var(--line)}
+body.page-account .au:hover{background:var(--blush)}
+body.page-account .pg-track{stroke:rgba(42,16,21,.14)}
+.acct-back{display:inline-flex;align-items:center;gap:6px;margin-bottom:22px;font-weight:700;font-size:.92rem;color:var(--red);text-decoration:none}
+.acct-back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--ease)}
+.acct-back:hover svg{transform:translateX(-4px)}
+.adlg #fSetPw .btn{width:100%}
+/* nav stays solid on the account page */
+body.page-account .nav .pg-track{stroke:rgba(42,16,21,.14)}
+body.page-account .nav{background:rgba(244,236,225,.86);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);color:var(--ink);box-shadow:0 1px 0 var(--line);padding:11px 5vw}
+body.page-account .nav #menu{background:rgba(31,23,16,.05);border-color:var(--line)}
+body.page-account .nav #menu .ind{background:var(--paper);box-shadow:0 2px 8px -2px rgba(31,23,16,.25)}
+body.page-account .nav .burger{background:rgba(31,23,16,.06)}
+body.page-account .nav .au:hover{background:var(--blush)}

@@ -21,7 +21,7 @@ if(!dlg||!fSignup)return;
 /* ---------- small helpers ---------- */
 let tt;
 const toast=(t,err)=>{const e=$("#toast");if(!e)return;e.textContent=t;e.className="toast show"+(err?" err":"");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),5200)};
-const go=el=>{if(!el)return;window.__stopSmooth&&window.__stopSmooth();const nv=$("#nav");scrollTo({top:el.getBoundingClientRect().top+scrollY-(nv?nv.offsetHeight:70)-18,behavior:"smooth"})};
+const go=el=>{if(!el)return;if(body.classList.contains("page-account")&&!acct.contains(el))showAccount(false);window.__stopSmooth&&window.__stopSmooth();const nv=$("#nav");scrollTo({top:el.getBoundingClientRect().top+scrollY-(nv?nv.offsetHeight:70)-18,behavior:"smooth"})};
 const busy=(b,on)=>{if(!b)return;b.disabled=on;b.classList.toggle("busy",on)};
 const first=n=>(n||"").trim().split(/\s+/)[0]||"";
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
@@ -58,6 +58,8 @@ const errText=e=>{
     "auth/requires-recent-login":"For your safety, please log in again and then retry.",
     "auth/popup-closed-by-user":"The Google window was closed. Please try again.",
     "auth/cancelled-popup-request":"The Google window was closed. Please try again.",
+    "auth/provider-already-linked":"This account already has a password. Use Change password instead.",
+    "auth/credential-already-in-use":"That Gmail is already linked to another account.",
     "auth/popup-blocked":"Your browser blocked the Google window. Allow pop-ups and try again.",
     "permission-denied":"You do not have permission to do that. Please log in again."
   })[c]||("Something went wrong"+(c?" ("+c+")":"")+". Please try again.");
@@ -69,18 +71,18 @@ const needReady=f=>{
 };
 
 /* ---------- dialog ---------- */
-const fNewPw=$("#fNewPw"),fChange=$("#fChange"),fDelete=$("#fDelete");
-const views={signup:fSignup,login:fLogin,reset:fReset,done:$("#adDone"),newpw:fNewPw,bad:$("#npBad"),change:fChange,delete:fDelete};
+const fNewPw=$("#fNewPw"),fChange=$("#fChange"),fDelete=$("#fDelete"),fSetPw=$("#fSetPw");
+const views={signup:fSignup,login:fLogin,reset:fReset,done:$("#adDone"),newpw:fNewPw,bad:$("#npBad"),change:fChange,delete:fDelete,setpw:fSetPw};
 const tabsBar=$(".ad-tabs",dlg),note=$("#adNote");
 function show(tab){
   Object.entries(views).forEach(([k,v])=>v.hidden=k!==tab);
   tabsBar.hidden=!(tab==="signup"||tab==="login");
   $$("[data-adtab]",dlg).forEach(b=>{const on=b.dataset.adtab===tab;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
-  $("#adTitle").textContent={signup:"Create your account",login:"Welcome back",reset:"Reset your password",done:"Check your Gmail",newpw:"Choose a new password",bad:"Link problem",change:"Change password",delete:"Delete account"}[tab];
+  $("#adTitle").textContent={signup:"Create your account",login:"Welcome back",reset:"Reset your password",done:"Check your Gmail",newpw:"Choose a new password",bad:"Link problem",change:"Change password",delete:"Delete account",setpw:"Set a password"}[tab];
   const g=$(".ad-g",dlg);if(g)g.hidden=!(tab==="signup"||tab==="login");
 }
 function openAuth(tab,msg){
-  [fSignup,fLogin,fReset,fNewPw,fChange,fDelete].forEach(clearForm);
+  [fSignup,fLogin,fReset,fNewPw,fChange,fDelete,fSetPw].forEach(clearForm);
   note.hidden=!msg;note.textContent=msg||"";
   show(tab||"signup");
   if(!dlg.open){dlg.showModal?dlg.showModal():dlg.setAttribute("open","");body.classList.add("lock")}
@@ -98,8 +100,8 @@ $$(".eye",dlg).forEach(b=>b.addEventListener("click",()=>{const i=$("input",b.pa
 
 /* live password checklist */
 const liveRules=f=>{const i=$('[name="password"]',f),r=()=>$$(".pw-rules li",f).forEach(li=>li.classList.toggle("ok",PW[li.dataset.r](i.value)));i.addEventListener("input",r);return r};
-const pwLive=liveRules(fSignup),npLive=liveRules(fNewPw),cpLive=liveRules(fChange);
-[fSignup,fLogin,fReset,fNewPw,fChange,fDelete,fProfile].forEach(f=>f&&$$("input",f).forEach(i=>i.addEventListener("input",()=>{if(i.name)fe(f,i.name,"")})));
+const pwLive=liveRules(fSignup),npLive=liveRules(fNewPw),cpLive=liveRules(fChange),spLive=liveRules(fSetPw);
+[fSignup,fLogin,fReset,fNewPw,fChange,fDelete,fSetPw,fProfile].forEach(f=>f&&$$("input",f).forEach(i=>i.addEventListener("input",()=>{if(i.name)fe(f,i.name,"")})));
 
 /* ---------- Sign up ---------- */
 fSignup.addEventListener("submit",async e=>{
@@ -231,8 +233,8 @@ async function handleAction(){
 function openChange(){
   const u=auth&&auth.currentUser;if(!u)return;
   const hasPw=u.providerData.some(p=>p.providerId==="password");
+  if(!hasPw){fSetPw.reset();spLive();clearForm(fSetPw);openAuth("setpw");return}
   fChange.reset();cpLive();clearForm(fChange);
-  $("#cpPw").hidden=!hasPw;$("#cpGoogle").hidden=hasPw;
   openAuth("change");
 }
 fChange.addEventListener("submit",async e=>{
@@ -293,8 +295,35 @@ const sendLink=async(b,f)=>{
   try{await auth.sendPasswordResetEmail(auth.currentUser.email);fm(f,"We sent a link to "+auth.currentUser.email+". Open it to set a new password.",true)}
   catch(x){fm(f,errText(x))}finally{busy(b,false)}
 };
-$("#cpSend").addEventListener("click",e=>sendLink(e.currentTarget,fChange));
 $("#cpForgot").addEventListener("click",e=>sendLink(e.currentTarget,fChange));
+
+/* ---------- Set a password (Google accounts, dito mismo sa website) ---------- */
+fSetPw.addEventListener("submit",async e=>{
+  e.preventDefault();const f=fSetPw,btn=$("button[type=submit]",f);clearForm(f);
+  const pass=f.elements.password.value,conf=f.elements.confirm.value;let ok=true;
+  if(!pass)ok=fe(f,"password","Please create a password.")&&ok;
+  else if(!pwOk(pass))ok=fe(f,"password","Password needs 8+ characters, an uppercase and a lowercase letter, and a number.")&&ok;
+  if(!conf)ok=fe(f,"confirm","Please retype your password.")&&ok;
+  else if(conf!==pass)ok=fe(f,"confirm","Passwords do not match.")&&ok;
+  if(!ok){focusFirstBad(f);return}
+  if(!needReady(f))return;
+  busy(btn,true);
+  try{
+    const u=auth.currentUser,cred=firebase.auth.EmailAuthProvider.credential(u.email,pass);
+    try{await u.linkWithCredential(cred)}
+    catch(x){
+      if(x&&x.code==="auth/requires-recent-login"){await u.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());await u.linkWithCredential(cred)}
+      else throw x;
+    }
+    f.reset();spLive();dlg.close();refreshPwLabels();toast("Password set. You can now log in with Google or with your Gmail and password.");
+  }catch(x){fm(f,errText(x));focusFirstBad(f)}
+  finally{busy(btn,false)}
+});
+const hasPassword=()=>!!(S.user&&S.user.providerData.some(p=>p.providerId==="password"));
+function refreshPwLabels(){
+  const t=hasPassword()?"Change password":"Set a password";
+  $("#chpwBtn").textContent=t;$("[data-um=password] span",umPop).textContent=t;
+}
 
 /* ---------- Profile in Firestore ---------- */
 const TS=()=>firebase.firestore.FieldValue.serverTimestamp();
@@ -318,7 +347,10 @@ async function onUser(u){
 function setState(st){
   S.state=st;root.dataset.auth=st;
   const out=st==="out"||st==="loading";
-  gate.hidden=true;vbox.hidden=st!=="unverified";app.hidden=st!=="in";acct.hidden=st!=="in";
+  gate.hidden=true;vbox.hidden=st!=="unverified";app.hidden=st!=="in";
+  if(st==="in"&&location.hash==="#account")body.classList.add("page-account");
+  if(st!=="in")body.classList.remove("page-account");
+  acct.hidden=!(st==="in"&&body.classList.contains("page-account"));
   const name=(S.profile&&S.profile.name)||(S.user&&S.user.displayName)||"";
   authBtn.textContent=out?"Log in":(first(name)?"Hi, "+first(name):"My account");
   authBtn.classList.toggle("in",!out);
@@ -326,10 +358,36 @@ function setState(st){
   $("#umName").textContent=name||"My account";$("#umMail").textContent=(S.user&&S.user.email)||"";
   $$("[data-um=account],[data-um=requests]",umPop).forEach(b=>b.hidden=st!=="in");
   $("[data-um=verify]",umPop).hidden=st!=="unverified";
+  refreshPwLabels();
   if(st==="unverified")$("#vMail").textContent=S.user.email;
   if(st==="in"){renderProfile();fill();renderReqs();
     if(S.pending){const t=S.pending;S.pending="";setTimeout(()=>{const c=$('.card[data-open="'+t+'"]');c&&c.click()},250)}}
 }
+/* ---------- My account = sariling page (ibang screen, hindi kasama ang home sections) ---------- */
+function showAccount(on){
+  body.classList.toggle("page-account",on);
+  acct.hidden=!(on&&S.state==="in");
+  if(on){window.__stopSmooth&&window.__stopSmooth();scrollTo(0,0)}
+  else{
+    if(location.hash==="#account")history.replaceState(null,"",location.pathname+location.search);
+    requestAnimationFrame(()=>dispatchEvent(new Event("resize")));   /* para ma-resize ulit ang mapa at road */
+  }
+}
+function openAccount(sec){
+  if(S.state!=="in")return;
+  if(location.hash!=="#account")history.pushState(null,"","#account");
+  showAccount(true);
+  if(sec)setTimeout(()=>go($(sec)),60);
+}
+addEventListener("hashchange",()=>{if(location.hash==="#account"){if(S.state==="in")showAccount(true)}else if(body.classList.contains("page-account"))showAccount(false)});
+/* kahit anong link papunta sa ibang section: lumabas muna sa account page */
+document.addEventListener("click",e=>{
+  if(!body.classList.contains("page-account"))return;
+  const a=e.target.closest('a[href^="#"]');if(!a)return;
+  const h=a.getAttribute("href");if(h==="#account"||h.length<2)return;
+  if(h==="#top"||document.querySelector(h)&&!acct.contains(document.querySelector(h)))showAccount(false);
+},true);
+
 /* ---------- Nav dropdown (pag naka-login, pindutin ang pangalan) ---------- */
 const um=$("#userMenu"),umPop=$("#umPop"),umItems=()=>$$("[role=menuitem]",umPop).filter(b=>!b.hidden);
 function umSet(o,focus){
@@ -353,8 +411,8 @@ umPop.addEventListener("click",e=>{
   const b=e.target.closest("[data-um]");if(!b)return;
   umSet(false);
   const a=b.dataset.um;
-  if(a==="account")go(acct);
-  else if(a==="requests")go($("#myReqs"));
+  if(a==="account")openAccount();
+  else if(a==="requests")openAccount("#myReqs");
   else if(a==="verify")go(vbox);
   else if(a==="password")openChange();
   else if(a==="logout")logout();
@@ -475,7 +533,7 @@ function renderReqs(){
     const b=el("button","rq-chip"+(S.filter===k?" on":""),(k==="all"?"All":TYPES[k])+" "+counts[k]);b.type="button";
     b.addEventListener("click",()=>{S.filter=k;renderReqs()});return b}));
   const rows=S.reqs.filter(r=>S.filter==="all"||r.type===S.filter);
-  if(!rows.length){list.replaceChildren(el("li","req-empty",S.reqs.length?"No requests in this category.":"You have not sent any request yet. Pick a service above and it will show up here."));return}
+  if(!rows.length){list.replaceChildren(el("li","req-empty",S.reqs.length?"No requests in this category.":"You have not sent any request yet. Choose a service on the home page and it will show up here."));return}
   list.replaceChildren(...rows.map(r=>{
     const li=el("li","req"),top=el("div","req-top");
     top.append(el("span","rq-tag",TYPES[r.type]||r.type),el("span","rq-st rq-st-"+r.status,STATUS[r.status]||r.status));

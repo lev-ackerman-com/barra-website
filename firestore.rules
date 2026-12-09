@@ -33,6 +33,12 @@ service cloud.firestore {
         && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 60
         && request.resource.data.phone is string && request.resource.data.phone.size() <= 20;
 
+      // soft delete: the member can only mark their own profile as deleted (the document is kept)
+      allow update: if isGmail() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deleted','deletedAt'])
+        && request.resource.data.deleted == true
+        && request.resource.data.deletedAt == request.time;
+
       allow delete: if false;
     }
 
