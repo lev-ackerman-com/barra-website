@@ -471,9 +471,11 @@
 
       <div id="adDone" hidden>
         <div class="mail-ic" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="8" y="14" width="48" height="36" rx="7"/><path d="m10 19 22 16 22-16"/></svg><i></i><i></i><i></i></div>
-        <p class="ad-p">We sent a verification link to <b id="adMail"></b>. Open it, then come back and press <b>I've verified</b> in the Services section. Check your spam folder if you cannot find it.</p>
-        <p class="af-msg err" id="adSentErr" hidden>We could not send the email just now. Use Resend email in the Services section.</p>
-        <button class="btn" type="button" id="adDoneBtn">Okay</button>
+        <p class="ad-p">We sent a verification link to <b id="adMail"></b>. Open it in your Gmail, then come back here and press <b>I've verified</b>. Check your spam folder if you cannot find it.</p>
+        <p class="af-msg" id="adVMsg" role="alert"></p>
+        <button class="btn" type="button" id="adDoneBtn" data-busy="Checking…">I've verified</button>
+        <button class="btn alt" type="button" id="adResend">Resend email</button>
+        <button class="lnk" type="button" id="adOut">Log out</button>
       </div>
 
       <div class="ad-g">

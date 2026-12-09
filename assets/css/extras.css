@@ -866,3 +866,5 @@ body.page-account #account>.head>p:last-child{max-width:46ch;margin-top:12px;col
   .ad-ok .ok-in h3,.ad-ok .ok-in p,.ad-ok .ok-bar{opacity:1!important}
   .sd-road img,.ok-road img{display:none}
 }
+.adlg #adDone .lnk{justify-self:center}
+.adlg #adDone .af-msg{text-align:center}

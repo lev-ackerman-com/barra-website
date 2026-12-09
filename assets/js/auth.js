@@ -13,7 +13,8 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const cfg=typeof FIREBASE_CONFIG!=="undefined"?FIREBASE_CONFIG:{};
 const configured=typeof firebase!=="undefined"&&!!cfg.apiKey&&!/PASTE/.test(cfg.apiKey);
 let auth=null,db=null;
-const S={state:"loading",user:null,profile:null,reqs:[],filter:"all",pending:"",unsub:null,signingUp:false};
+const S={state:"loading",user:null,profile:null,reqs:[],filter:"all",pending:"",unsub:null,signingUp:false,vAsked:false};
+const FROM_LINK=!!new URLSearchParams(location.search).get("oobCode");   /* galing sa email link: huwag munang buksan ang verify window */
 const root=document.documentElement,body=document.body;
 
 const dlg=$("#authDlg"),authBtn=$("#authBtn"),gate=$("#svGate"),vbox=$("#svVerify"),app=$("#svApp"),acct=$("#account");
@@ -233,7 +234,7 @@ fSignup.addEventListener("submit",async e=>{
     let sent=true;try{await sendVerify(cred.user)}catch(x){sent=false;console.warn("verify",x)}
     S.signingUp=false;await onUser(auth.currentUser);
     $("#adMail").textContent=email;
-    $("#adSentErr").hidden=sent;
+    fm($("#adDone"),sent?"":"We could not send the email just now. Press Resend email.");
     busy(btn,false);
     await celebrate("Account created!","Sending a verification link to your Gmail…",btn,1700);
     f.reset();pwLive();$$(".pw.match",f).forEach(p=>p.classList.remove("match"));show("done");setTimeout(hideOk,150);
@@ -243,7 +244,6 @@ fSignup.addEventListener("submit",async e=>{
     focusFirstBad(f);
   }finally{S.signingUp=false;busy(btn,false)}
 });
-$("#adDoneBtn").addEventListener("click",()=>{shut();setTimeout(()=>S.state==="in"?openAccount("profile"):go(vbox),150)});
 
 /* ---------- Log in ---------- */
 fLogin.addEventListener("submit",async e=>{
@@ -269,7 +269,8 @@ fLogin.addEventListener("submit",async e=>{
     const nm=first((cred&&cred.user&&cred.user.displayName)||"");
     busy(btn,false);
     await celebrate(nm?"Welcome back, "+nm+"!":"Welcome back!","Taking you to your account…",btn,1500);
-    f.reset();shut();setTimeout(hideOk,400);
+    f.reset();
+    if(S.state==="unverified"){openVerify(true);setTimeout(hideOk,150)}else{shut();setTimeout(hideOk,400)}
   }catch(x){fm(f,errText(x))}
   finally{busy(btn,false)}
 });
@@ -283,7 +284,7 @@ $$(".gbtn",dlg).forEach(b=>b.addEventListener("click",async()=>{
     const nm=first((cred&&cred.user&&cred.user.displayName)||"");
     busy(b,false);
     await celebrate(nm?"Welcome, "+nm+"!":"Welcome!","Signed in with Google.",b,1500);
-    shut();setTimeout(hideOk,400);
+    if(S.state==="unverified"){openVerify(true);setTimeout(hideOk,150)}else{shut();setTimeout(hideOk,400)}
   }
   catch(x){if(!/popup-closed|cancelled-popup/.test((x&&x.code)||""))fm(f,errText(x))}
   finally{busy(b,false)}
@@ -348,9 +349,11 @@ async function handleAction(){
       await auth.applyActionCode(code);
       if(auth.currentUser){
         await auth.currentUser.reload();await auth.currentUser.getIdToken(true);await onUser(auth.currentUser);
-        toast("Gmail verified. Welcome!");openAccount("services")
+        openAuth("done");
+        await celebrate("Gmail verified!","Welcome to Barra's. Taking you to your account…",null,1500);
+        shut();setTimeout(hideOk,400);openAccount("services");
       }else openAuth("login","Your Gmail is verified. Log in to continue.");
-    }catch(x){toast(errText(x),true)}
+    }catch(x){openAuth("bad");badLink(errText(x))}
   }
 }
 
@@ -462,11 +465,11 @@ async function loadProfile(u){
 async function onUser(u){
   if(S.signingUp)return;
   S.user=u;
-  if(!u){stopReqs();S.profile=null;S.reqs=[];return setState("out")}
+  if(!u){stopReqs();S.profile=null;S.reqs=[];S.vAsked=false;return setState("out")}
   if(!/@gmail\.com$/i.test(u.email||"")){await auth.signOut();toast("Only Gmail accounts can be used on this website.",true);return}
   try{await loadProfile(u)}catch(x){console.warn("profile",x);S.profile=S.profile||{name:u.displayName||"",email:u.email,phone:"",createdAt:null}}
   if(S.profile&&S.profile.deleted){await auth.signOut();toast("This account was deleted.",true);return}
-  if(!u.emailVerified){stopReqs();return setState("unverified")}
+  if(!u.emailVerified){stopReqs();setState("unverified");if(!dlg.open&&!S.vAsked&&!FROM_LINK){S.vAsked=true;openVerify()}return}
   setState("in");listenReqs();
 }
 function setState(st){
@@ -596,7 +599,7 @@ umPop.addEventListener("click",e=>{
   if(a==="account")openAccount("profile");
   else if(a==="services")openAccount("services");
   else if(a==="requests")openAccount("requests");
-  else if(a==="verify")go(vbox);
+  else if(a==="verify")openVerify();
   else if(a==="password")openChange();
   else if(a==="logout")logout();
 });
@@ -606,26 +609,52 @@ $("#chpwBtn").addEventListener("click",openChange);
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-open]");if(!t||S.state==="in")return;
   e.preventDefault();e.stopImmediatePropagation();
-  if(S.state==="unverified"){toast("Please verify your Gmail first.",true);go(vbox);return}
+  if(S.state==="unverified"){openVerify();return}
   S.pending=t.dataset.open;
   openAuth("login","Log in or create a free account to use our services.");
 },true);
 
-/* ---------- Verify email ---------- */
-$("#vDone").addEventListener("click",async e=>{
-  const b=e.currentTarget;busy(b,true);
+/* ---------- Verify email (sariling window + gate sa Services, parehong gumagana) ---------- */
+function openVerify(keepOk){
+  const u=auth&&auth.currentUser;if(!u)return;
+  $("#adMail").textContent=u.email;
+  if(keepOk&&dlg.open){fm($("#adDone"),"");show("done")}else{openAuth("done");fm($("#adDone"),"")}
+}
+const checkVerified=async b=>{
+  busy(b,true);
   try{await auth.currentUser.reload();await auth.currentUser.getIdToken(true);
-    if(auth.currentUser.emailVerified){await onUser(auth.currentUser);toast("Gmail verified. Welcome!");openAccount("services")}
-    else toast("Not verified yet. Open the link we sent to your Gmail first.",true)}
-  catch(x){toast(errText(x),true)}finally{busy(b,false)}
-});
-let cool=0;
-$("#vResend").addEventListener("click",async e=>{
-  const b=e.currentTarget;if(Date.now()<cool)return;busy(b,true);
-  try{await sendVerify(auth.currentUser);toast("Verification email sent. Check your inbox and spam folder.");
-    cool=Date.now()+60000;let n=60;const o="Resend email",iv=setInterval(()=>{n--;b.textContent=n>0?"Resend in "+n+"s":o;if(n<=0){clearInterval(iv);b.disabled=false}},1000);b.disabled=true;b.textContent="Resend in 60s"}
-  catch(x){toast(errText(x),true);busy(b,false)}
-});
+    if(auth.currentUser.emailVerified){
+      await onUser(auth.currentUser);
+      if(dlg.open){fm($("#adDone"),"");busy(b,false);await celebrate("Gmail verified!","Welcome to Barra's. Taking you to your account…",b,1500);shut();setTimeout(hideOk,400)}
+      else toast("Gmail verified. Welcome!");
+      openAccount("services");
+    }else{
+      const t="Not verified yet. Open the link we sent to your Gmail first.";
+      dlg.open&&!$("#adDone").hidden?fm($("#adDone"),t):toast(t,true);
+    }}
+  catch(x){const t=errText(x);dlg.open&&!$("#adDone").hidden?fm($("#adDone"),t):toast(t,true)}finally{busy(b,false)}
+};
+let cool=0,coolIv=null;
+const resendBtns=()=>[$("#vResend"),$("#adResend")].filter(Boolean);
+const startCool=()=>{
+  cool=Date.now()+60000;let n=60;const bs=resendBtns(),o="Resend email";
+  bs.forEach(b=>{b.disabled=true;b.textContent="Resend in 60s"});
+  clearInterval(coolIv);
+  coolIv=setInterval(()=>{n--;bs.forEach(b=>{b.textContent=n>0?"Resend in "+n+"s":o});if(n<=0){clearInterval(coolIv);bs.forEach(b=>b.disabled=false)}},1000);
+};
+const resendMail=async b=>{
+  if(Date.now()<cool)return;busy(b,true);
+  try{await sendVerify(auth.currentUser);
+    if(dlg.open&&!$("#adDone").hidden)fm($("#adDone"),"Verification email sent. Check your inbox and spam folder.",true);
+    else toast("Verification email sent. Check your inbox and spam folder.");
+    busy(b,false);startCool()}
+  catch(x){const t=errText(x);dlg.open&&!$("#adDone").hidden?fm($("#adDone"),t):toast(t,true);busy(b,false)}
+};
+$("#vDone").addEventListener("click",e=>checkVerified(e.currentTarget));
+$("#adDoneBtn").addEventListener("click",e=>checkVerified(e.currentTarget));
+$("#vResend").addEventListener("click",e=>resendMail(e.currentTarget));
+$("#adResend").addEventListener("click",e=>resendMail(e.currentTarget));
+$("#adOut").addEventListener("click",()=>{shut();logout()});
 [$("#vOut"),$("#logoutBtn")].forEach(b=>b&&b.addEventListener("click",logout));
 async function logout(){
   try{await auth.signOut();$$("form[data-form]").forEach(f=>f.reset());S.pending="";toast("You are logged out.");go($("#services"))}
