@@ -8,6 +8,7 @@
    Sign up: First name + Last name + Username. Log in: Username O Gmail (usernames/{username} -> email lookup sa Firestore).
    Auth dialog v2: loading state sa button, shake pag may mali, success animation (check + confetti + bus), password strength bar, animated na close.
    Delete account: password + 6-digit code sa Gmail (Worker ang nagde-delete).
+   Verify Gmail (Sign up) at Reset password: 6-digit code sa Gmail (sa server tine-tsek) O ang button na link sa parehong email.
    Hiwalay na file. Ang main.js ay tatawag lang sa window.Barra.saveRequest(form). */
 (()=>{
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -22,18 +23,24 @@ const dlg=$("#authDlg"),authBtn=$("#authBtn"),gate=$("#svGate"),vbox=$("#svVerif
 const fSignup=$("#fSignup"),fLogin=$("#fLogin"),fReset=$("#fReset"),fProfile=$("#fProfile");
 if(!dlg||!fSignup)return;
 
-/* Verify email: Worker (/api/send-verify) na rin ang nagpapadala (hindi na Firebase), ang link ay bumabalik sa mismong website */
+/* Verify email: Worker (/api/send-verify) ang nagpapadala ng email na may 6-digit code + button na link (bumabalik sa mismong website) */
+let vfClock=null;   /* timer ng code sa verify window (nilalagay sa ibaba) */
 const sendVerify=async user=>{
   let r;try{r=await fetch("/api/send-verify",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({idToken:await user.getIdToken()})})}
   catch{throw {code:"auth/network-request-failed"}}
-  if(!r.ok)throw {code:"custom/send-failed"};
+  let j={};try{j=await r.json()}catch{}
+  if(!r.ok||!j.ok)throw {code:"custom/send-failed",error:j&&j.error};
+  if(!j.verified&&vfClock)vfClock.arm(j.expiresIn||600);
+  return j;
 };
-/* Sariling reset email: Worker (/api/send-reset) ang gumagawa ng link at nagpapadala sa SMTP mo */
+/* Sariling reset email: Worker (/api/send-reset) ang gumagawa ng code + link at nagpapadala sa SMTP mo */
 const sendReset=async email=>{
   let r;try{r=await fetch("/api/send-reset",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email})})}
   catch{throw {code:"auth/network-request-failed"}}
   if(r.status===404)throw {code:"custom/not-registered"};
-  if(!r.ok)throw {code:"custom/send-failed"};
+  let j={};try{j=await r.json()}catch{}
+  if(!r.ok||!j.ok)throw {code:"custom/send-failed",error:j&&j.error};
+  return j;
 };
 /* ---------- small helpers ---------- */
 let tt;
@@ -131,6 +138,7 @@ function show(tab){
     if(matchMedia("(hover:hover)").matches){const i=$("input:not([type=hidden]):not([type=checkbox])",views[tab]);i&&i.focus({preventScroll:true})}},210);
 }
 function _show(tab){
+  if(tab==="reset")rsReset();   /* laging nagsisimula sa step 1 (Gmail) */
   Object.entries(views).forEach(([k,v])=>v.hidden=k!==tab);
   tabsBar.hidden=!(tab==="signup"||tab==="login");
   dlg.dataset.v={signup:"signup",done:"verify",login:"login",reset:"login",newpw:"login",bad:"login"}[tab]||"plain";
@@ -281,7 +289,7 @@ fSignup.addEventListener("submit",async e=>{
     $("#adMail").textContent=email;
     fm($("#adDone"),sent?"":"We could not send the email just now. Press Resend email.");
     busy(btn,false);
-    await celebrate("Account created!","Sending a verification link to your Gmail…",btn,1700);
+    await celebrate("Account created!","Sending a verification code to your Gmail…",btn,1700);
     f.reset();pwLive();$$(".pw.match",f).forEach(p=>p.classList.remove("match"));show("done");setTimeout(hideOk,150);
   }catch(x){
     S.signingUp=false;
@@ -335,20 +343,77 @@ $$(".gbtn",dlg).forEach(b=>b.addEventListener("click",async()=>{
   finally{busy(b,false)}
 }));
 
-/* ---------- Forgot password ---------- */
-fReset.addEventListener("submit",async e=>{
-  e.preventDefault();const f=fReset,btn=$("button[type=submit]",f);clearForm(f);
-  const email=f.elements.email.value.trim().toLowerCase();
-  if(!GMAIL.test(email)){fe(f,"email",email?MSG_GMAIL:"Please enter your Gmail.");focusFirstBad(f);return}
+/* ---------- Forgot password: step 1 = Gmail, step 2 = 6-digit code (o pindutin ang button sa email) ---------- */
+const R={step:1,email:"",via:false};
+const maskMail=m=>{const [u,d]=String(m).split("@");return (u.slice(0,2)||"")+"***@"+(d||"gmail.com")};   /* ana.test@gmail.com -> an***@gmail.com (kapag username ang ginamit) */
+const rsSteps=[$("#rsStep1"),$("#rsStep2")],rsCode=$("#rsCode"),rsResend=$("#rsResend");
+const rsClock=otpClock($("#rsTimer"),rsResend,"Resend code");
+function rsStep(n){R.step=n;fReset.dataset.step=n;rsSteps[0].hidden=n!==1;rsSteps[1].hidden=n!==2;if(n===1)rsClock.stop()}
+function rsReset(){R.email="";R.via=false;rsCode.value="";rsStep(1)}
+function rsArm(j,email,via){
+  R.email=email;R.via=!!via;$("#rsMail").textContent=via?maskMail(email):email;rsCode.value="";
+  rsStep(2);rsClock.arm(j.expiresIn||600,j.resendIn||60);
+  setTimeout(()=>{if(R.step===2&&dlg.open)rsCode.focus({preventScroll:true})},120);
+}
+async function rsSend(f,btn,resend){
+  clearForm(f);
+  let email=resend?R.email:f.elements.email.value.trim().toLowerCase().replace(/^@/,""),via=resend?R.via:false;
+  if(!resend){
+    if(!email){fe(f,"email","Please enter your Gmail or username.");focusFirstBad(f);return}
+    if(email.includes("@")){if(!GMAIL.test(email)){fe(f,"email",MSG_GMAIL);focusFirstBad(f);return}}
+    else if(!USER.test(email)||/\.\./.test(email)){fe(f,"email","Enter your username, or your Gmail like name@gmail.com.");focusFirstBad(f);return}
+    else via=true;   /* username: hahanapin muna ang Gmail niya */
+  }
   if(!needReady(f))return;
   busy(btn,true);
-  try{await sendReset(email);fm(f,"Reset link sent. Check your inbox and spam folder.",true)}
-  catch(x){
-    if(x&&x.code==="custom/not-registered"){fe(f,"email","This Gmail is not registered yet. Please sign up first.");focusFirstBad(f)}
-    else fm(f,(x&&x.code==="auth/network-request-failed")?errText(x):"We could not send the email right now. Please try again in a moment.")
+  try{
+    if(via&&!resend){
+      let snap;
+      try{snap=await db.collection("usernames").doc(email).get()}
+      catch(x){console.warn("username",x);fm(f,"We could not look up that username right now. Please use your Gmail instead.");return}
+      if(!snap.exists){fe(f,"email","This username is not registered yet. Please sign up first.");focusFirstBad(f);return}
+      email=String(snap.data().email||"").toLowerCase();
+      if(!GMAIL.test(email)){fm(f,errText({}));return}
+    }
+    const j=await sendReset(email);
+    rsArm(j,email,via);
+    if(resend)fm(f,"We sent a new code to "+(via?maskMail(email):email)+".",true);
+    else if(j.already)fm(f,"We already sent a code a moment ago. Enter it below, or wait to resend.",true);
+  }catch(x){
+    const c=(x&&x.code)||"";
+    if(c==="custom/not-registered"){rsStep(1);fe(f,"email","This Gmail is not registered yet. Please sign up first.");focusFirstBad(f)}
+    else if(x&&x.error==="locked")fm(f,"Too many wrong codes. For your safety, please try again in a few minutes.");
+    else if(x&&x.error==="slow")fm(f,"Too many attempts. Please wait a few minutes and try again.");
+    else fm(f,c==="auth/network-request-failed"?errText(x):"We could not send the email right now. Please try again in a moment.")
   }
+  finally{busy(btn,false);if(R.step===2)rsClock.tick()}
+}
+/* step 2: tama ang code (sa server) -> lalabas ang "Choose a new password" */
+async function rsConfirm(f,btn){
+  clearForm(f);
+  const code=rsCode.value.replace(/\D/g,"");
+  if(code.length!==6){fe(f,"code","Please enter the 6-digit code from your Gmail.");focusFirstBad(f);return}
+  if(!needReady(f))return;
+  busy(btn,true);
+  try{
+    const x=await delPost("/api/reset-confirm",{email:R.email,code});
+    if(x.j.ok&&x.j.oobCode){
+      const mail=R.email;actionCode=x.j.oobCode;resetMail=mail;
+      const p=$("#npFor");p.textContent="Choose a new password for ";p.append(el("b",null,mail),".");
+      fNewPw.reset();npLive();rsReset();f.reset();show("newpw");
+      return;
+    }
+    codeFail(f,x,"This code has expired. Press Resend code to get a new one.");
+  }catch(x){fm(f,errText(x))}
   finally{busy(btn,false)}
+}
+fReset.addEventListener("submit",e=>{
+  e.preventDefault();
+  R.step===2?rsConfirm(fReset,$("#rsConfirm")):rsSend(fReset,$("#rsSend"),false);
 });
+rsCode.addEventListener("input",()=>{const v=rsCode.value.replace(/\D/g,"").slice(0,6);if(v!==rsCode.value)rsCode.value=v});
+rsResend.addEventListener("click",()=>{if(Date.now()<rsClock.cool)return;rsSend(fReset,rsResend,true)});
+$("#rsBack").addEventListener("click",()=>{clearForm(fReset);rsStep(1);const i=$('#rsStep1 input[name="email"]');i&&i.focus({preventScroll:true})});
 
 /* ---------- New password (galing sa link sa email, dito na sa website) ---------- */
 let actionCode="",resetMail="";
@@ -538,11 +603,63 @@ dlCode.addEventListener("input",()=>{const v=dlCode.value.replace(/\D/g,"").slic
 dlResend.addEventListener("click",()=>{if(Date.now()<D.cool)return;delSend(fDelete,dlResend,true)});
 $("#dlBack").addEventListener("click",()=>{clearForm(fDelete);delStep(1);const p=$("#dlPw input");if(p&&!$("#dlPw").hidden)p.focus({preventScroll:true})});
 dlg.addEventListener("close",delReset);
+
+/* ---------- 6-digit code: mga gamit ng Verify Gmail at Reset password (Worker ang nagtse-tsek, hindi ang browser) ---------- */
+/* timer na "expires in m:ss" (+ cooldown ng Resend kung may button) */
+function otpClock(timerEl,resendBtn,idle){
+  const o={exp:0,cool:0,iv:null};
+  o.tick=()=>{
+    const now=Date.now(),left=Math.max(0,Math.ceil((o.exp-now)/1000)),cd=Math.max(0,Math.ceil((o.cool-now)/1000));
+    timerEl.textContent=o.exp?(left>0?"The code expires in "+mmss(left)+".":"This code has expired. Press "+idle+" to get a new one."):"";
+    if(resendBtn&&o.cool&&!resendBtn.classList.contains("busy")){resendBtn.disabled=cd>0;resendBtn.textContent=cd>0?"Resend in "+cd+"s":idle}
+    if(left<=0&&cd<=0){clearInterval(o.iv);o.iv=null}
+  };
+  o.arm=(expiresIn,resendIn)=>{const n=Date.now();o.exp=n+expiresIn*1000;if(resendIn!=null)o.cool=n+resendIn*1000;clearInterval(o.iv);o.iv=setInterval(o.tick,1000);o.tick()};
+  o.stop=()=>{clearInterval(o.iv);o.iv=null;o.exp=0;o.cool=0;timerEl.textContent="";if(resendBtn){resendBtn.disabled=false;resendBtn.textContent=idle}};
+  return o;
+}
+/* mga sagot ng server kapag mali ang code (Verify at Reset) */
+function codeFail(f,x,expiredMsg){
+  const e=x.j.error,l=x.j.left,m=Math.max(1,Math.ceil((x.j.wait||60)/60));
+  if(e==="wrong"){fe(f,"code","That code is not correct. "+(l>1?l+" tries left.":"1 try left."));const i=$('[name="code"]',f);i&&i.select();focusFirstBad(f)}
+  else if(e==="expired"||e==="none"){fe(f,"code",expiredMsg);focusFirstBad(f)}
+  else if(e==="format"){fe(f,"code","Please enter the 6-digit code from your Gmail.");focusFirstBad(f)}
+  else if(e==="locked")fm(f,"Too many wrong codes. For your safety, please try again in "+m+" minute"+(m>1?"s":"")+".");
+  else if(e==="slow")fm(f,"Too many attempts. Please wait a few minutes and try again.");
+  else if(e==="token")fm(f,errText({code:"auth/requires-recent-login"}));
+  else fm(f,errText({}));
+}
+/* Verify Gmail: ilagay ang 6-digit code -> (server) -> verified */
+const adCode=$("#adCode");
+vfClock=otpClock($("#adTimer"),null,"Resend email");
+async function verifyWithCode(b){
+  const f=$("#adDone"),u=auth&&auth.currentUser;if(!u)return;
+  clearForm(f);
+  const code=adCode.value.replace(/\D/g,"");
+  if(code.length!==6){fe(f,"code","Please enter the 6-digit code from your Gmail.");focusFirstBad(f);return}
+  if(!needReady(f))return;
+  busy(b,true);
+  try{
+    const x=await delPost("/api/verify-code",{idToken:await u.getIdToken(),code});
+    if(x.j.ok){
+      if(x.j.oobCode)await auth.applyActionCode(x.j.oobCode);
+      adCode.value="";vfClock.stop();
+      await checkVerified(b);   /* reload + celebrate + buksan ang Services */
+      return;
+    }
+    codeFail(f,x,"This code has expired. Press Resend email to get a new one.");
+  }catch(x){fm(f,errText(x))}
+  finally{busy(b,false)}
+}
+adCode.addEventListener("input",()=>{const v=adCode.value.replace(/\D/g,"").slice(0,6);if(v!==adCode.value)adCode.value=v;fe($("#adDone"),"code","")});
+adCode.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();verifyWithCode($("#adVerify"))}});
+$("#adVerify").addEventListener("click",e=>verifyWithCode(e.currentTarget));
+dlg.addEventListener("close",()=>{vfClock.stop();adCode.value="";rsReset()});
 $("#delBtn").addEventListener("click",openDelete);
 
 const sendLink=async(b,f)=>{
   busy(b,true);
-  try{await sendReset(auth.currentUser.email);fm(f,"We sent a link to "+auth.currentUser.email+". Open it to set a new password.",true)}
+  try{await sendReset(auth.currentUser.email);fm(f,"We sent an email to "+auth.currentUser.email+". Press the button in it to set a new password.",true)}
   catch(x){fm(f,errText(x))}finally{busy(b,false)}
 };
 $("#cpForgot").addEventListener("click",e=>sendLink(e.currentTarget,fChange));
@@ -751,7 +868,7 @@ const checkVerified=async b=>{
       else toast("Gmail verified. Welcome!");
       openAccount("services");
     }else{
-      const t="Not verified yet. Open the link we sent to your Gmail first.";
+      const t="Not verified yet. Enter the code we sent, or press the button in the email, first.";
       dlg.open&&!$("#adDone").hidden?fm($("#adDone"),t):toast(t,true);
     }}
   catch(x){const t=errText(x);dlg.open&&!$("#adDone").hidden?fm($("#adDone"),t):toast(t,true)}finally{busy(b,false)}
@@ -772,7 +889,7 @@ const resendMail=async b=>{
     busy(b,false);startCool()}
   catch(x){const t=errText(x);dlg.open&&!$("#adDone").hidden?fm($("#adDone"),t):toast(t,true);busy(b,false)}
 };
-$("#vDone").addEventListener("click",e=>checkVerified(e.currentTarget));
+$("#vDone").addEventListener("click",()=>openVerify());   /* "Enter code" -> bubukas ang verify window */
 $("#adDoneBtn").addEventListener("click",e=>checkVerified(e.currentTarget));
 $("#vResend").addEventListener("click",e=>resendMail(e.currentTarget));
 $("#adResend").addEventListener("click",e=>resendMail(e.currentTarget));
@@ -843,14 +960,15 @@ fProfile.addEventListener("submit",async e=>{
 
 /* ---------- Requests (Create / Read / Update / Delete) ---------- */
 const TYPES={rental:"Bus rental",complaint:"Complaint",lost:"Lost and found",feedback:"Feedback"};
-const LABEL={name:"Name",email:"Email",phone:"Phone",date:"Date",route:"Route",passengers:"Passengers",details:"Details",bus:"Bus number",when:"Incident date and time",item:"Item",rating:"Rating (stars)",message:"Feedback",time:"Pick-up time",trip:"Trip type",category:"Category"};
+const LABEL={name:"Name",email:"Email",phone:"Phone",date:"Date",route:"Route",passengers:"Passengers",details:"Details",bus:"Bus number",when:"Incident date and time",item:"Item",rating:"Rating (stars)",message:"Feedback",time:"Pick-up time",trip:"Trip type",category:"Category",attachments:"Attachments"};
 const STATUS={pending:"Pending",received:"Received",done:"Done",cancelled:"Cancelled"};
 const cut=(s,n)=>{s=String(s||"").replace(/\s+/g," ").trim();return s.length>n?s.slice(0,n-1)+"…":s};
 
-async function saveRequest(f){
+async function saveRequest(f,extra){
   if(!db||!S.user||S.state!=="in")throw "please log in first";
   const type=f.dataset.form,fd={};
   new FormData(f).forEach((v,k)=>{v=String(v).trim();if(v&&k!=="_subject"&&k!=="access_key")fd[k]=v.slice(0,1500)});
+  if(extra&&extra.attachments)fd.attachments=String(extra.attachments).slice(0,1500);
   const summary=type==="rental"?[fd.route,fd.passengers&&fd.passengers+" pax",fd.date].filter(Boolean).join(" · ")
     :type==="complaint"?fd.details:type==="lost"?[fd.item,fd.bus&&"Bus "+fd.bus].filter(Boolean).join(" · "):[fd.rating&&fd.rating+"★",fd.message].filter(Boolean).join(" · ");
   try{
@@ -863,7 +981,7 @@ async function saveRequest(f){
     });
   }catch(x){console.warn("save",x);throw "could not save it to your account"+(x&&x.code?" ("+x.code+")":"")}
 }
-window.Barra={active:()=>S.state==="in"&&!!db,saveRequest};
+window.Barra={active:()=>S.state==="in"&&!!db,saveRequest,token:()=>auth&&auth.currentUser?auth.currentUser.getIdToken():Promise.reject("please log in first")};
 
 function listenReqs(){
   stopReqs();

@@ -72,6 +72,92 @@ if(bus){
   addEventListener("load",()=>setTimeout(()=>$("#services").scrollIntoView({behavior:"smooth"}),1800));
 }
 
+/* ---------- Attachments (Complaint, Lost and found, Feedback) ----------
+   Hanggang 3 file (JPG, PNG, WebP, PDF), 5 MB bawat isa, 6 MB lahat. Ang litrato ay pinapaliit muna sa phone/laptop (max 1600 px) para mabilis ang upload.
+   Ang input[type=file] ay WALANG name, kaya hindi ito napapasama sa FormData ng ibang code. Ang mga file ay nasa memory lang hanggang ipadala. */
+const Att=(()=>{
+  const MAX=3,EACH=5*1048576,TOTAL=6*1048576,RAW=25*1048576;
+  const files=new WeakMap(),pend=new WeakMap();
+  const kb=n=>n>=1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB";
+  const okType=f=>/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(f.type)||(!f.type&&/\.(jpe?g|png|webp|pdf)$/i.test(f.name));
+  const isPdf=f=>f.type==="application/pdf"||(!f.type&&/\.pdf$/i.test(f.name));
+  const loadImg=file=>new Promise((res,rej)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("img"))};i.src=u});
+  /* pinaliit na JPEG kung mas maliit talaga ang resulta, kung hindi ay ang orihinal pa rin */
+  async function squeeze(file){
+    if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size<350*1024)return file;
+    try{
+      let src,w,h;
+      try{src=await createImageBitmap(file,{imageOrientation:"from-image"});w=src.width;h=src.height}
+      catch(_){src=await loadImg(file);w=src.naturalWidth;h=src.naturalHeight}
+      const k=Math.min(1,1600/Math.max(w,h)),c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+      const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(src,0,0,c.width,c.height);
+      if(src.close)src.close();
+      const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.82));
+      c.width=c.height=0;
+      if(blob&&blob.size<file.size*.9)return new File([blob],file.name.replace(/\.[^.]*$/,"")+".jpg",{type:"image/jpeg",lastModified:Date.now()});
+    }catch(e){console.warn("squeeze",e)}
+    return file;
+  }
+  function init(box){
+    const f=box.closest("form"),inp=$(".upl-in",box),list=$(".upl-list",box),err=$(".upl-err",box),zone=$(".upl-zone",box),lab=$(".upl-txt b",box),idle=lab.textContent;
+    if(!f)return;files.set(f,[]);
+    const cur=()=>files.get(f),say=t=>{err.hidden=!t;err.textContent=t||""};
+    function draw(){
+      list.replaceChildren(...cur().map((file,i)=>{
+        const li=document.createElement("li");li.className="upl-item";let th;
+        if(/^image\//.test(file.type)){th=new Image();th.alt="";th.className="upl-th";const u=URL.createObjectURL(file);th.onload=th.onerror=()=>URL.revokeObjectURL(u);th.src=u}
+        else{th=document.createElement("span");th.className="upl-th";th.textContent="PDF"}
+        const nm=document.createElement("span"),b=document.createElement("b"),sm=document.createElement("small");
+        nm.className="upl-nm";b.textContent=file.name;sm.textContent=kb(file.size);nm.append(b,sm);
+        const x=document.createElement("button");x.type="button";x.className="upl-x";x.setAttribute("aria-label","Remove "+file.name);x.textContent="\u00d7";
+        x.addEventListener("click",()=>{cur().splice(i,1);say("");draw()});
+        li.append(th,nm,x);return li;
+      }));
+      const full=cur().length>=MAX;box.classList.toggle("maxed",full);inp.disabled=full;
+    }
+    async function run(picked){
+      const notes=[];lab.textContent="Preparing your files\u2026";box.classList.add("busy");
+      try{
+        for(const file of picked){
+          if(cur().length>=MAX){notes.push("You can attach up to "+MAX+" files.");break}
+          if(!okType(file)){notes.push(file.name+": only JPG, PNG, WebP or PDF files can be attached.");continue}
+          if(file.size>RAW||(isPdf(file)&&file.size>EACH)){notes.push(file.name+" is too large. The limit is 5 MB per file.");continue}
+          const out=await squeeze(file);
+          if(out.size>EACH){notes.push(file.name+" is too large. The limit is 5 MB per file.");continue}
+          if(cur().some(x=>x.name===out.name&&x.size===out.size))continue;
+          if(cur().reduce((a,x)=>a+x.size,0)+out.size>TOTAL){notes.push("All files together can be 6 MB at most.");continue}
+          cur().push(out);
+        }
+      }finally{lab.textContent=idle;box.classList.remove("busy")}
+      draw();say(notes.join(" "));
+    }
+    const add=picked=>{say("");const p=(pend.get(f)||Promise.resolve()).then(()=>run(picked)).catch(e=>console.warn("attach",e));pend.set(f,p);return p};
+    inp.addEventListener("change",()=>{const l=[...inp.files];inp.value="";if(l.length)add(l)});
+    ["dragenter","dragover"].forEach(ev=>zone.addEventListener(ev,e=>{e.preventDefault();if(!inp.disabled)box.classList.add("drag")}));
+    ["dragleave","drop"].forEach(ev=>zone.addEventListener(ev,e=>{e.preventDefault();box.classList.remove("drag")}));
+    zone.addEventListener("drop",e=>{const l=e.dataTransfer?[...e.dataTransfer.files]:[];if(l.length&&!inp.disabled)add(l)});
+    f.addEventListener("reset",()=>{files.set(f,[]);say("");draw()});
+  }
+  $$("[data-upl]").forEach(init);
+  return{get:f=>(files.get(f)||[]).slice(),ready:f=>pend.get(f)||Promise.resolve()};
+})();
+const UPERR={token:"Your login expired. Please log in again and try once more.",verify:"Please verify your Gmail first, then try again.",slow:"Too many tries. Please wait a minute and try again.",
+  "files-count":"You can attach up to 3 files.","file-size":"One of the files is larger than 5 MB.","total-size":"All files together can be 6 MB at most.",size:"The files are too large. Please use smaller files.",
+  "file-type":"Only JPG, PNG, WebP or PDF files can be attached.",fields:"Please fill in the required fields and try again."};
+/* ipadala ang request + mga file sa Worker (email sa team, kasama ang mismong litrato/PDF) */
+async function sendWithFiles(f,files){
+  const raw={};new FormData(f).forEach((v,k)=>{v=String(v).trim();if(v&&k!=="_subject")raw[k]=v});
+  const fd=new FormData();
+  fd.append("idToken",await Barra.token());fd.append("type",f.dataset.form);fd.append("data",JSON.stringify(raw));
+  files.forEach(x=>fd.append("files",x,x.name));
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),90000);let r,j={};
+  try{r=await fetch("/api/send-request",{method:"POST",body:fd,signal:ac.signal});j=await r.json().catch(()=>({}))}
+  catch(x){throw{ux:x&&x.name==="AbortError"?"The upload took too long. Please try again with smaller files.":"We could not reach the server. Check your internet connection and try again."}}
+  finally{clearTimeout(t)}
+  if(!r.ok||!j.ok)throw{ux:UPERR[j.error]||(r.status===413?UPERR.size:"We could not send your files. Please try again.")};
+}
+
 /* ---------- Send to email (Web3Forms) ---------- */
 $$("form[data-form]").forEach(f=>f.addEventListener("submit",async e=>{
   e.preventDefault();
@@ -87,6 +173,14 @@ $$("form[data-form]").forEach(f=>f.addEventListener("submit",async e=>{
     data[k==="name"||k==="email"?k:(LABELS[k]||k)]=v;
   });
   try{
+    await Att.ready(f);const files=Att.get(f);
+    if(files.length){
+      /* may attachment: Worker ang magpapadala ng email (kasama ang file), saka ise-save sa My requests. Kapag pumalya ang email, wala pang na-save kaya walang doble kapag nag-retry */
+      if(!(window.Barra&&Barra.active()))throw{ux:"Please log in with your verified Gmail to attach files."};
+      m.textContent="Sending your files\u2026";
+      await sendWithFiles(f,files);
+      try{await Barra.saveRequest(f,{attachments:files.map(x=>x.name).join(", ")})}catch(saveErr){console.warn("Email sent, but could not save to My requests:",saveErr)}
+    }else{
     let saved=false;
     if(window.Barra&&Barra.active()){await Barra.saveRequest(f);saved=true}   /* naka-save na sa account (Firestore) */
     try{
@@ -95,13 +189,14 @@ $$("form[data-form]").forEach(f=>f.addEventListener("submit",async e=>{
       const j=await r.json().catch(()=>({}));
       if(!r.ok||!j.success){console.error("Web3Forms:",r.status,j);throw j.message||("Error "+r.status)}
     }catch(mailErr){if(!saved)throw mailErr;console.warn("Email notice failed (request is saved):",mailErr)}
+    }
     f.reset();$$(".f-bus").forEach(i=>i.value=bus||"");
     m.className="msg ok";m.textContent="Sent. Our team will get back to you soon.";
     toast("Sent. Thank you! Our team will get back to you soon.");
   }catch(err){
     console.error("Send failed:",err);
     const why=typeof err==="string"?" ("+err+")":"";
-    m.className="msg err";m.textContent="We could not send your message. Check your internet connection and try again."+why;
+    m.className="msg err";m.textContent=err&&err.ux?err.ux:"We could not send your message. Check your internet connection and try again."+why;
     toast("Could not send. Please try again.",true);
   }finally{btn.disabled=false;btn.classList.remove("busy")}
 }));

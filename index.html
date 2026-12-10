@@ -140,8 +140,8 @@
     <div class="gate-l">
       <p class="gate-k">One last step</p>
       <h3>Verify your Gmail</h3>
-      <p>We sent a link to <b id="vMail"></b>. Open it, then press the button below. Cannot find it? Check your spam folder.</p>
-      <div class="gate-act"><button class="btn" type="button" id="vDone">I've verified</button><button class="btn alt" type="button" id="vResend">Resend email</button><button class="lnk" type="button" id="vOut">Log out</button></div>
+      <p>We sent a 6-digit code to <b id="vMail"></b>. Press the button below to enter it, or open the button in the email. Cannot find it? Check your spam folder.</p>
+      <div class="gate-act"><button class="btn" type="button" id="vDone">Enter code</button><button class="btn alt" type="button" id="vResend">Resend email</button><button class="lnk" type="button" id="vOut">Log out</button></div>
     </div>
   </div>
   <div class="cards" id="svCards">
@@ -235,6 +235,12 @@
       <label>Date and time of incident<input name="when" type="datetime-local"></label>
       <label>Category<select name="category"><option value="">Select category</option><option>Driver or conductor</option><option>Bus condition</option><option>Schedule or delay</option><option>Safety</option><option>Other</option></select></label>
       <label class="full">What happened?<textarea placeholder="Tell us what happened" name="details" rows="4" required></textarea></label>
+      <div class="full upl" data-upl>
+        <span class="upl-t">Attach photos or PDF <em>(optional)</em></span>
+        <label class="upl-zone"><input class="upl-in" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6l8.3-8.3"/></svg><span class="upl-txt"><b>Add photos or a PDF</b><small>Up to 3 files, 5 MB each. JPG, PNG, WebP or PDF.</small></span></label>
+        <ul class="upl-list" aria-live="polite"></ul>
+        <p class="upl-err" role="alert" hidden></p>
+      </div>
       <label>Name (optional)<input placeholder="Full name" name="name" autocomplete="name"></label>
       <label>Email (optional)<input placeholder="name@email.com" name="email" type="email" autocomplete="email"></label>
       <label>Phone number (optional)<span class="ph"><b>+63</b><input class="ph-in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="9XX-XXXX-XXX"><input type="hidden" name="phone"></span></label>
@@ -247,6 +253,12 @@
       <label>Bus number (optional)<input name="bus" class="f-bus" placeholder="Any code, e.g. 8524" autocapitalize="characters" autocomplete="off"></label>
       <label>Trip date<input name="date" type="date"></label>
       <label class="full">Description (color, brand, contents)<textarea placeholder="Color, brand, what is inside" name="details" rows="3" required></textarea></label>
+      <div class="full upl" data-upl>
+        <span class="upl-t">Attach photos or PDF <em>(optional)</em></span>
+        <label class="upl-zone"><input class="upl-in" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6l8.3-8.3"/></svg><span class="upl-txt"><b>Add photos or a PDF</b><small>Up to 3 files, 5 MB each. JPG, PNG, WebP or PDF.</small></span></label>
+        <ul class="upl-list" aria-live="polite"></ul>
+        <p class="upl-err" role="alert" hidden></p>
+      </div>
       <label>Your name<input placeholder="Full name" name="name" required autocomplete="name"></label>
       <label>Phone number<span class="ph"><b>+63</b><input class="ph-in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="9XX-XXXX-XXX" required><input type="hidden" name="phone"></span></label>
       <label>Email (optional)<input placeholder="name@email.com" name="email" type="email" autocomplete="email"></label>
@@ -260,6 +272,12 @@
       </fieldset>
       <label>Bus number (optional)<input name="bus" class="f-bus" placeholder="Any code, e.g. 8524" autocapitalize="characters" autocomplete="off"></label>
       <label class="full">Your feedback<textarea placeholder="Tell us about your trip" name="message" rows="4" required></textarea></label>
+      <div class="full upl" data-upl>
+        <span class="upl-t">Attach photos or PDF <em>(optional)</em></span>
+        <label class="upl-zone"><input class="upl-in" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6l8.3-8.3"/></svg><span class="upl-txt"><b>Add photos or a PDF</b><small>Up to 3 files, 5 MB each. JPG, PNG, WebP or PDF.</small></span></label>
+        <ul class="upl-list" aria-live="polite"></ul>
+        <p class="upl-err" role="alert" hidden></p>
+      </div>
       <button class="btn" type="submit">Send feedback</button>
     </form>
     <p class="msg" id="msg" role="status"></p>
@@ -386,7 +404,7 @@
       </div>
       <div class="sd-body sd-verify">
         <h4>One last step before you start.</h4>
-        <p>Open the link we sent to your Gmail, then press I've verified.</p>
+        <p>Enter the 6-digit code we sent to your Gmail, or press the button in the email.</p>
       </div>
       <div class="sd-body sd-login">
         <h4>Your requests, all in one place.</h4>
@@ -428,10 +446,22 @@
         <p class="ad-sw">New to Barra's? <button type="button" class="lnk" data-adtab="signup">Create account</button></p>
       </form>
 
-      <form id="fReset" novalidate hidden>
-        <p class="ad-p">Enter your Gmail and we will send you a link to choose a new password.</p>
-        <label>Gmail<span class="fld"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><input name="email" type="email" inputmode="email" autocomplete="email" placeholder="Enter your Gmail" maxlength="40" autocapitalize="none" spellcheck="false"></span><span class="fe" data-for="email" role="alert"></span></label>
-        <button class="btn" type="submit" data-busy="Sending the link…">Send reset link</button>
+      <form id="fReset" novalidate hidden data-step="1">
+        <div id="rsStep1">
+          <p class="ad-p">Enter your Gmail or username and we will send a 6-digit code to your Gmail to choose a new password.</p>
+          <label>Gmail or username<span class="fld"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><input name="email" type="text" inputmode="email" autocomplete="username" placeholder="Enter your Gmail or username" maxlength="40" autocapitalize="none" spellcheck="false"></span><span class="fe" data-for="email" role="alert"></span></label>
+          <button class="btn" type="submit" id="rsSend" data-busy="Sending the code…">Send reset code</button>
+        </div>
+        <div id="rsStep2" hidden>
+          <p class="ad-p">We sent a 6-digit code to <b id="rsMail"></b>. Enter it below, or press the button in the email. Check your spam folder if you cannot find it.</p>
+          <label for="rsCode">Verification code<input class="otp-in" id="rsCode" name="code" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6" placeholder="000000" autocapitalize="none" spellcheck="false" aria-describedby="rsTimer"><span class="fe" data-for="code" role="alert"></span></label>
+          <p class="otp-meta" id="rsTimer" aria-live="off"></p>
+          <button class="btn" type="submit" id="rsConfirm" data-busy="Checking…">Continue</button>
+          <div class="ad-acts">
+            <button class="btn alt" type="button" id="rsResend" data-busy="Sending…">Resend code</button>
+            <button class="lnk" type="button" id="rsBack">Back</button>
+          </div>
+        </div>
         <p class="af-msg" role="alert"></p>
         <button class="lnk" type="button" data-adgo="login">Back to log in</button>
       </form>
@@ -497,10 +527,13 @@
 
       <div id="adDone" hidden>
         <div class="mail-ic" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="8" y="14" width="48" height="36" rx="7"/><path d="m10 19 22 16 22-16"/></svg><i></i><i></i><i></i></div>
-        <p class="ad-p">We sent a verification link to <b id="adMail"></b>. Open it in your Gmail, then come back here and press <b>I've verified</b>. Check your spam folder if you cannot find it.</p>
+        <p class="ad-p">We sent a 6-digit code to <b id="adMail"></b>. Enter it below, or press the button in the email. Check your spam folder if you cannot find it.</p>
+        <label for="adCode">Verification code<input class="otp-in" id="adCode" name="code" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6" placeholder="000000" autocapitalize="none" spellcheck="false" aria-describedby="adTimer"><span class="fe" data-for="code" role="alert"></span></label>
+        <p class="otp-meta" id="adTimer" aria-live="off"></p>
+        <button class="btn" type="button" id="adVerify" data-busy="Verifying…">Verify</button>
         <p class="af-msg" id="adVMsg" role="alert"></p>
         <div class="ad-acts">
-          <button class="btn" type="button" id="adDoneBtn" data-busy="Checking…">I've verified</button>
+          <button class="btn alt" type="button" id="adDoneBtn" data-busy="Checking…">I've verified</button>
           <button class="btn alt" type="button" id="adResend">Resend email</button>
         </div>
         <button class="lnk" type="button" id="adOut">Log out</button>

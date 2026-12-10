@@ -16,6 +16,7 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["OtpBox"] }],
   "vars": {
     "SITE_URL": "https://barra-website.levyproject.workers.dev",
+    "REQUEST_TO": "itslevyackerman@gmail.com",
     "FIREBASE_API_KEY": "AIzaSyC5F6dSt_3G0q4vHNz4BgIsqa5Csr_rdL8"
   }
 }

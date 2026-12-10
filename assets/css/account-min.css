@@ -1,5 +1,5 @@
 /* My account page: refinement on top of the existing site styles.
-   Keeps the Barra's look (cream paper, wine, yellow, red, Bricolage + serif accent),
+   Keeps the Barra's Transportation Services look (cream paper, wine, yellow, red, Bricolage + serif accent),
    removes the decorative extras and uses the page width better.
    NOTE: this file loads last, so every rule here beats extras.css. Anything that changes
    layout (grid columns, padding) MUST have its own media query here, otherwise it silently
@@ -113,4 +113,66 @@ body.page-account .reqs{box-shadow:none}
 @media (max-height:560px) and (min-width:521px){
   .adlg #fDelete #dlStep1,.adlg #fDelete #dlStep2{gap:10px}
   .adlg #fDelete input.otp-in{min-height:50px}
+}
+
+/* ===== Reset password: 6-digit code step (same look as Delete) ===== */
+.adlg #fReset #rsStep1,.adlg #fReset #rsStep2{display:grid;gap:14px;min-width:0}
+.adlg #fReset #rsStep1[hidden],.adlg #fReset #rsStep2[hidden]{display:none}
+.adlg #fReset #rsStep1>*,.adlg #fReset #rsStep2>*{margin:0;min-width:0}
+.adlg #fReset .ad-p b{overflow-wrap:anywhere}
+.adlg #fReset input.otp-in{
+  display:block;width:100%;min-height:60px;padding:0 12px!important;box-sizing:border-box;
+  text-align:center;text-indent:.45em;
+  font:600 1.75rem/1.2 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.45em;
+  color:var(--ink);background:#fff;border:1px solid rgba(58,23,30,.2);border-radius:12px;box-shadow:none;
+  -webkit-appearance:none;appearance:none;
+}
+.adlg #fReset input.otp-in:hover{border-color:rgba(58,23,30,.4);background:#fff}
+.adlg #fReset input.otp-in:focus,.adlg #fReset input.otp-in:focus-visible{outline:0;border-color:#3a171e;background:#fff;box-shadow:0 0 0 3px rgba(58,23,30,.12)}
+.adlg #fReset input.otp-in::placeholder{color:rgba(58,23,30,.22);letter-spacing:.45em;font-weight:500}
+.adlg #fReset input.otp-in[aria-invalid="true"]{border-color:var(--red);background:#fff}
+.adlg #fReset .otp-meta{font-size:.84rem;line-height:1.45;color:var(--mute);text-align:center;min-height:1.2em}
+.adlg #fReset .ad-acts{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px}
+.adlg #fReset .ad-acts .btn{flex:1 1 150px;width:auto;min-width:0}
+.adlg #fReset .ad-acts .lnk{flex:0 0 auto}
+.adlg #fReset .btn:disabled:not(.busy){cursor:not-allowed}
+@media (max-width:520px){
+  .adlg #fReset input.otp-in{min-height:56px;font-size:1.55rem;letter-spacing:.38em;text-indent:.38em}
+  .adlg #fReset input.otp-in::placeholder{letter-spacing:.38em}
+  .adlg #fReset .ad-acts{flex-direction:column;align-items:stretch}
+  .adlg #fReset .ad-acts .btn{flex:0 0 auto;width:100%}
+  .adlg #fReset .ad-acts .lnk{align-self:center}
+}
+@media (max-width:340px){
+  .adlg #fReset input.otp-in{font-size:1.3rem;letter-spacing:.28em;text-indent:.28em}
+  .adlg #fReset input.otp-in::placeholder{letter-spacing:.28em}
+}
+@media (max-height:560px) and (min-width:521px){
+  .adlg #fReset #rsStep1,.adlg #fReset #rsStep2{gap:10px}
+  .adlg #fReset input.otp-in{min-height:50px}
+}
+
+/* ===== Verify Gmail window: 6-digit code input =====*/
+.adlg #adDone input.otp-in{
+  display:block;width:100%;min-height:60px;padding:0 12px!important;box-sizing:border-box;
+  text-align:center;text-indent:.45em;
+  font:600 1.75rem/1.2 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.45em;
+  color:var(--ink);background:#fff;border:1px solid rgba(58,23,30,.2);border-radius:12px;box-shadow:none;
+  -webkit-appearance:none;appearance:none;
+}
+.adlg #adDone input.otp-in:hover{border-color:rgba(58,23,30,.4);background:#fff}
+.adlg #adDone input.otp-in:focus,.adlg #adDone input.otp-in:focus-visible{outline:0;border-color:#3a171e;background:#fff;box-shadow:0 0 0 3px rgba(58,23,30,.12)}
+.adlg #adDone input.otp-in::placeholder{color:rgba(58,23,30,.22);letter-spacing:.45em;font-weight:500}
+.adlg #adDone input.otp-in[aria-invalid="true"]{border-color:var(--red);background:#fff}
+.adlg #adDone .otp-meta{font-size:.84rem;line-height:1.45;color:var(--mute);text-align:center;min-height:1.2em}
+@media (max-width:520px){
+  .adlg #adDone input.otp-in{min-height:56px;font-size:1.55rem;letter-spacing:.38em;text-indent:.38em}
+  .adlg #adDone input.otp-in::placeholder{letter-spacing:.38em}
+}
+@media (max-width:340px){
+  .adlg #adDone input.otp-in{font-size:1.3rem;letter-spacing:.28em;text-indent:.28em}
+  .adlg #adDone input.otp-in::placeholder{letter-spacing:.28em}
+}
+@media (max-height:560px) and (min-width:521px){
+  .adlg #adDone input.otp-in{min-height:50px}
 }
