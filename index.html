@@ -472,13 +472,26 @@
         <p class="af-msg" role="alert"></p>
       </form>
 
-      <form id="fDelete" novalidate hidden>
-        <p class="ad-p">You will be logged out and this account can no longer be used. Your past requests stay in our records so our team can still follow them up.</p>
-        <div id="dlPw"><label>Enter your password to confirm<span class="pw fld"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><input name="current" type="password" autocomplete="current-password" maxlength="64" placeholder="Enter your password"><button type="button" class="eye" aria-label="Show password"><svg class="e-show" aria-hidden="true"><use href="#i-eye"/></svg><svg class="e-hide" aria-hidden="true"><use href="#i-eyeoff"/></svg></button></span><span class="fe" data-for="current" role="alert"></span></label></div>
-        <p class="ad-p" id="dlGoogle" hidden>This account uses Google. You will be asked to confirm with Google.</p>
-        <label class="chk"><input type="checkbox" name="agree"><span>I understand this cannot be undone.</span></label>
-        <span class="fe" data-for="agree" role="alert"></span>
-        <button class="btn danger" type="submit" data-busy="Deleting…">Delete my account</button>
+      <form id="fDelete" novalidate hidden data-step="1">
+        <div id="dlStep1">
+          <p class="ad-p">You will be logged out and this account can no longer be used. Your past requests stay in our records so our team can still follow them up.</p>
+          <p class="ad-p">For your safety, we will also send a 6-digit code to your Gmail before anything is deleted.</p>
+          <div id="dlPw"><label>Enter your password to confirm<span class="pw fld"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><input name="current" type="password" autocomplete="current-password" maxlength="64" placeholder="Enter your password"><button type="button" class="eye" aria-label="Show password"><svg class="e-show" aria-hidden="true"><use href="#i-eye"/></svg><svg class="e-hide" aria-hidden="true"><use href="#i-eyeoff"/></svg></button></span><span class="fe" data-for="current" role="alert"></span></label></div>
+          <p class="ad-p" id="dlGoogle" hidden>This account uses Google. You will be asked to confirm with Google first.</p>
+          <label class="chk"><input type="checkbox" name="agree"><span>I understand this cannot be undone.</span></label>
+          <span class="fe" data-for="agree" role="alert"></span>
+          <button class="btn danger" type="submit" id="dlSend" data-busy="Sending the code…">Send verification code</button>
+        </div>
+        <div id="dlStep2" hidden>
+          <p class="ad-p">We sent a 6-digit code to <b id="dlMail"></b>. Enter it below to delete your account. Check your spam folder if you cannot find it.</p>
+          <label for="dlCode">Verification code<input class="otp-in" id="dlCode" name="code" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6" placeholder="000000" autocapitalize="none" spellcheck="false" aria-describedby="dlTimer"><span class="fe" data-for="code" role="alert"></span></label>
+          <p class="otp-meta" id="dlTimer" aria-live="off"></p>
+          <button class="btn danger" type="submit" id="dlConfirm" data-busy="Deleting…">Delete my account</button>
+          <div class="ad-acts">
+            <button class="btn alt" type="button" id="dlResend" data-busy="Sending…">Resend code</button>
+            <button class="lnk" type="button" id="dlBack">Back</button>
+          </div>
+        </div>
         <p class="af-msg" role="alert"></p>
       </form>
 

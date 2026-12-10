@@ -51,3 +51,11 @@ usernames/{username}   uid, email, createdAt   (para malaman ang email kapag use
 IMPORTANT: i-paste ulit ang buong firestore.rules sa Firebase > Firestore Database > Rules > Publish.
 Hindi gagana ang sign up at username login hangga't hindi napa-publish ang bagong rules.
 Ang mga lumang account (walang username) ay Gmail pa rin ang gamit sa login.
+
+DELETE ACCOUNT (password + 6-digit code sa Gmail)
+Flow: Delete my account -> password (o Google) -> 6-digit code sa Gmail (10 minuto, 1 beses gamit, 5 try max, 1 code kada 60 segundo) -> Delete.
+Ang Worker ang nagde-delete (users/{uid}.deleted = true, tapos binubura ang login, tapos email na "Your account was deleted").
+Hindi na kayang mag-delete ng browser mismo. Inalis na ang rule sa firestore.rules na nagpapahintulot nito.
+Walang bagong secret na kailangan. Optional: magdagdag ng secret OTP_SECRET (kahit anong mahabang random text) para sa hash ng code.
+Ang code ay itinatabi sa Durable Object na "OtpBox" (nasa wrangler.jsonc). Awtomatikong ginagawa ito ng deploy.
+IMPORTANT: i-paste ulit ang buong firestore.rules sa Firebase > Firestore Database > Rules > Publish.

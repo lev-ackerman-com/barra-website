@@ -7,6 +7,7 @@
    Nav dropdown (My account, My requests, Change password, Log out).
    Sign up: First name + Last name + Username. Log in: Username O Gmail (usernames/{username} -> email lookup sa Firestore).
    Auth dialog v2: loading state sa button, shake pag may mali, success animation (check + confetti + bus), password strength bar, animated na close.
+   Delete account: password + 6-digit code sa Gmail (Worker ang nagde-delete).
    Hiwalay na file. Ang main.js ay tatawag lang sa window.Barra.saveRequest(form). */
 (()=>{
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -435,34 +436,108 @@ fChange.addEventListener("submit",async e=>{
     focusFirstBad(f);
   }finally{busy(btn,false)}
 });
-/* ---------- Delete account (soft delete: naka-mark lang sa Firestore, hindi binubura) ---------- */
+/* ---------- Delete account: password (tine-tsek sa SERVER) + 6-digit code sa Gmail.
+   Ang Worker (/api/delete-start, /api/delete-confirm) ang nagde-delete. Wala nang kakayahan ang browser na mag-delete ng account. ---------- */
+const D={step:1,exp:0,cool:0,iv:null};
+const dlSteps=[$("#dlStep1"),$("#dlStep2")],dlCode=$("#dlCode"),dlTimer=$("#dlTimer"),dlResend=$("#dlResend");
+const delPost=async(path,body)=>{
+  let r;try{r=await fetch(path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)})}
+  catch{throw {code:"auth/network-request-failed"}}
+  let j={};try{j=await r.json()}catch{}
+  return {s:r.status,j:j||{}};
+};
+const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+/* timer: "expires in m:ss" + Resend (60s cooldown) */
+function delTick(){
+  const now=Date.now(),left=Math.max(0,Math.ceil((D.exp-now)/1000)),cd=Math.max(0,Math.ceil((D.cool-now)/1000));
+  dlTimer.textContent=left>0?"The code expires in "+mmss(left)+".":"This code has expired. Press Resend code to get a new one.";
+  if(!dlResend.classList.contains("busy")){dlResend.disabled=cd>0;dlResend.textContent=cd>0?"Resend in "+cd+"s":"Resend code"}
+  if(left<=0&&cd<=0){clearInterval(D.iv);D.iv=null}
+}
+function delStep(n){
+  D.step=n;fDelete.dataset.step=n;
+  dlSteps[0].hidden=n!==1;dlSteps[1].hidden=n!==2;
+  if(n===1){clearInterval(D.iv);D.iv=null}
+}
+function delReset(){D.exp=0;D.cool=0;delStep(1);dlCode.value="";dlResend.disabled=false;dlResend.textContent="Resend code"}
+function delArm(expiresIn,resendIn,email){
+  const now=Date.now();D.exp=now+expiresIn*1000;D.cool=now+resendIn*1000;
+  $("#dlMail").textContent=email;dlCode.value="";
+  delStep(2);clearInterval(D.iv);D.iv=setInterval(delTick,1000);delTick();
+  setTimeout(()=>{if(D.step===2&&dlg.open)dlCode.focus({preventScroll:true})},120);
+}
+/* mga sagot ng server na pare-pareho sa start at confirm */
+function delFail(f,x){
+  const e=x.j.error,m=Math.max(1,Math.ceil((x.j.wait||60)/60));
+  if(e==="password"||e==="nopass"){delStep(1);fe(f,"current",e==="nopass"?"Please enter your password.":"Password is incorrect.");focusFirstBad(f)}
+  else if(e==="too-many"||e==="slow")fm(f,"Too many attempts. Please wait a few minutes and try again.");
+  else if(e==="locked"){delStep(1);fm(f,"Too many wrong codes. For your safety, please try again in "+m+" minute"+(m>1?"s":"")+".")}
+  else if(e==="reauth"){delStep(1);fm(f,"For your safety, please confirm with Google again.")}
+  else if(e==="token")fm(f,errText({code:"auth/requires-recent-login"}));
+  else if(e==="verify")fm(f,"Please verify your Gmail first.");
+  else fm(f,errText({}));
+}
 function openDelete(){
   const u=auth&&auth.currentUser;if(!u)return;
   const hasPw=u.providerData.some(p=>p.providerId==="password");
-  fDelete.reset();clearForm(fDelete);
+  delReset();fDelete.reset();clearForm(fDelete);
   $("#dlPw").hidden=!hasPw;$("#dlGoogle").hidden=hasPw;
   openAuth("delete");
 }
-fDelete.addEventListener("submit",async e=>{
-  e.preventDefault();const f=fDelete,btn=$("button[type=submit]",f);clearForm(f);
-  const u=auth.currentUser,hasPw=u&&u.providerData.some(p=>p.providerId==="password"),cur=f.elements.current.value;let ok=true;
-  if(hasPw&&!cur)ok=fe(f,"current","Please enter your password.")&&ok;
-  if(!f.elements.agree.checked)ok=fe(f,"agree","Please tick the box to continue.")&&ok;
-  if(!ok){focusFirstBad(f);return}
+/* step 1: password (o Google) -> padala ng code. resend=true: ulit na padala mula sa step 2 */
+async function delSend(f,btn,resend){
+  clearForm(f);
+  const u=auth&&auth.currentUser;if(!u)return;
+  const hasPw=u.providerData.some(p=>p.providerId==="password"),cur=f.elements.current.value;let ok=true;
+  if(!resend){
+    if(hasPw&&!cur)ok=fe(f,"current","Please enter your password.")&&ok;
+    if(!f.elements.agree.checked)ok=fe(f,"agree","Please tick the box to continue.")&&ok;
+    if(!ok){focusFirstBad(f);return}
+  }
   if(!needReady(f))return;
   busy(btn,true);
   try{
-    if(hasPw)await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,cur));
-    else await u.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());
-    await db.collection("users").doc(u.uid).update({deleted:true,deletedAt:TS()});   /* mark muna, bago burahin ang login */
-    await u.delete();
-    f.reset();shut();toast("Your account was deleted.");
-  }catch(x){
-    if(/invalid-credential|wrong-password|invalid-login/.test((x&&x.code)||""))fe(f,"current","Password is incorrect.");
-    else fm(f,errText(x));
-    focusFirstBad(f);
-  }finally{busy(btn,false)}
+    if(!hasPw&&!resend)await u.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());
+    const idToken=await u.getIdToken(!hasPw&&!resend);
+    const x=await delPost("/api/delete-start",{idToken,password:hasPw?cur:undefined});
+    if(x.j.ok){delArm(x.j.expiresIn||600,x.j.resendIn||60,x.j.email||u.email);if(resend)fm(f,"We sent a new code to "+(x.j.email||u.email)+".",true);return}
+    if(x.j.error==="wait"){delArm(x.j.expiresIn||600,x.j.wait||60,u.email);fm(f,"We already sent a code a moment ago. Enter it below, or wait to resend.",true);return}
+    if(x.j.error==="server"){fm(f,errText({code:"custom/send-failed"}));return}
+    delFail(f,x);
+  }catch(x){fm(f,errText(x))}
+  finally{busy(btn,false);if(D.step===2)delTick()}
+}
+/* step 2: ilagay ang code -> burahin (sa server) */
+async function delConfirm(f,btn){
+  clearForm(f);
+  const u=auth&&auth.currentUser;if(!u)return;
+  const code=dlCode.value.replace(/\D/g,"");
+  if(code.length!==6){fe(f,"code","Please enter the 6-digit code from your Gmail.");focusFirstBad(f);return}
+  if(!needReady(f))return;
+  busy(btn,true);
+  try{
+    const x=await delPost("/api/delete-confirm",{idToken:await u.getIdToken(),code});
+    if(x.j.ok){
+      delReset();f.reset();
+      await auth.signOut().catch(()=>{});   /* wala na ang account sa server, linisin ang session sa browser */
+      shut();toast("Your account was deleted. We sent a confirmation to your Gmail.");return;
+    }
+    const e=x.j.error,l=x.j.left;
+    if(e==="wrong"){fe(f,"code","That code is not correct. "+(l>1?l+" tries left.":"1 try left."));dlCode.select();focusFirstBad(f)}
+    else if(e==="expired"||e==="none"){fe(f,"code","This code has expired. Press Resend code to get a new one.");D.exp=0;delTick();focusFirstBad(f)}
+    else if(e==="format"){fe(f,"code","Please enter the 6-digit code from your Gmail.");focusFirstBad(f)}
+    else delFail(f,x);
+  }catch(x){fm(f,errText(x))}
+  finally{busy(btn,false)}
+}
+fDelete.addEventListener("submit",e=>{
+  e.preventDefault();
+  D.step===2?delConfirm(fDelete,$("#dlConfirm")):delSend(fDelete,$("#dlSend"),false);
 });
+dlCode.addEventListener("input",()=>{const v=dlCode.value.replace(/\D/g,"").slice(0,6);if(v!==dlCode.value)dlCode.value=v});
+dlResend.addEventListener("click",()=>{if(Date.now()<D.cool)return;delSend(fDelete,dlResend,true)});
+$("#dlBack").addEventListener("click",()=>{clearForm(fDelete);delStep(1);const p=$("#dlPw input");if(p&&!$("#dlPw").hidden)p.focus({preventScroll:true})});
+dlg.addEventListener("close",delReset);
 $("#delBtn").addEventListener("click",openDelete);
 
 const sendLink=async(b,f)=>{

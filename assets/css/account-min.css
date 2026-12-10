@@ -78,3 +78,39 @@ body.page-account .reqs{box-shadow:none}
   body.page-account .pf-top{grid-template-columns:minmax(0,1fr)}
   body.page-account .av{width:52px;height:52px}
 }
+/* ===== Delete account: 6-digit code step (phone / tablet / laptop / desktop) ===== */
+.adlg #fDelete #dlStep1,.adlg #fDelete #dlStep2{display:grid;gap:14px;min-width:0}
+.adlg #fDelete #dlStep1[hidden],.adlg #fDelete #dlStep2[hidden]{display:none}
+.adlg #fDelete #dlStep1>*,.adlg #fDelete #dlStep2>*{margin:0;min-width:0}
+.adlg #fDelete .ad-p b{overflow-wrap:anywhere}
+.adlg #fDelete input.otp-in{
+  display:block;width:100%;min-height:60px;padding:0 12px!important;box-sizing:border-box;
+  text-align:center;text-indent:.45em;
+  font:600 1.75rem/1.2 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.45em;
+  color:var(--ink);background:#fff;border:1px solid rgba(58,23,30,.2);border-radius:12px;box-shadow:none;
+  -webkit-appearance:none;appearance:none;
+}
+.adlg #fDelete input.otp-in:hover{border-color:rgba(58,23,30,.4);background:#fff}
+.adlg #fDelete input.otp-in:focus,.adlg #fDelete input.otp-in:focus-visible{outline:0;border-color:#3a171e;background:#fff;box-shadow:0 0 0 3px rgba(58,23,30,.12)}
+.adlg #fDelete input.otp-in::placeholder{color:rgba(58,23,30,.22);letter-spacing:.45em;font-weight:500}
+.adlg #fDelete input.otp-in[aria-invalid="true"]{border-color:var(--red);background:#fff}
+.adlg #fDelete .otp-meta{font-size:.84rem;line-height:1.45;color:var(--mute);text-align:center;min-height:1.2em}
+.adlg #fDelete .ad-acts{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px}
+.adlg #fDelete .ad-acts .btn{flex:1 1 150px;width:auto;min-width:0}
+.adlg #fDelete .ad-acts .lnk{flex:0 0 auto}
+.adlg #fDelete .btn:disabled:not(.busy){cursor:not-allowed}
+@media (max-width:520px){
+  .adlg #fDelete input.otp-in{min-height:56px;font-size:1.55rem;letter-spacing:.38em;text-indent:.38em}
+  .adlg #fDelete input.otp-in::placeholder{letter-spacing:.38em}
+  .adlg #fDelete .ad-acts{flex-direction:column;align-items:stretch}
+  .adlg #fDelete .ad-acts .btn{flex:0 0 auto;width:100%}
+  .adlg #fDelete .ad-acts .lnk{align-self:center}
+}
+@media (max-width:340px){
+  .adlg #fDelete input.otp-in{font-size:1.3rem;letter-spacing:.28em;text-indent:.28em}
+  .adlg #fDelete input.otp-in::placeholder{letter-spacing:.28em}
+}
+@media (max-height:560px) and (min-width:521px){
+  .adlg #fDelete #dlStep1,.adlg #fDelete #dlStep2{gap:10px}
+  .adlg #fDelete input.otp-in{min-height:50px}
+}

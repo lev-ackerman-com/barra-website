@@ -8,6 +8,12 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
   },
+  /* Delete account (6-digit code): isang Durable Object ang nagtatabi/nagbibilang ng code. Walang kailangang i-create sa dashboard,
+     gagawin ito ng deploy mismo. */
+  "durable_objects": {
+    "bindings": [{ "name": "OTP", "class_name": "OtpBox" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["OtpBox"] }],
   "vars": {
     "SITE_URL": "https://barra-website.levyproject.workers.dev",
     "FIREBASE_API_KEY": "AIzaSyC5F6dSt_3G0q4vHNz4BgIsqa5Csr_rdL8"

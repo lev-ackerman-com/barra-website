@@ -50,11 +50,7 @@ service cloud.firestore {
               && request.resource.data.lastName.size() >= 1 && request.resource.data.lastName.size() <= 28))
         && request.resource.data.phone is string && request.resource.data.phone.size() <= 20;
 
-      // soft delete: the user can only mark their own profile as deleted (the document is kept)
-      allow update: if isGmail() && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deleted','deletedAt'])
-        && request.resource.data.deleted == true
-        && request.resource.data.deletedAt == request.time;
+      // Delete account: ang browser ay HINDI na pwedeng mag-mark ng "deleted". Ang Worker (Admin) lang ito, pagkatapos ng password + 6-digit code sa Gmail.
 
       allow delete: if false;
     }
