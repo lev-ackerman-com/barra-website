@@ -122,7 +122,14 @@ const fNewPw=$("#fNewPw"),fChange=$("#fChange"),fDelete=$("#fDelete"),fSetPw=$("
 const views={signup:fSignup,login:fLogin,reset:fReset,done:$("#adDone"),newpw:fNewPw,bad:$("#npBad"),change:fChange,delete:fDelete,setpw:fSetPw};
 const tabsBar=$(".ad-tabs",dlg),note=$("#adNote"),sub=$("#adSub"),okEl=$("#adOk"),adIn=$(".ad-in",dlg),adPane=$("#adPane");
 const SUB={signup:"It only takes a minute. Free for every passenger.",login:"Log in to follow your requests and send new ones.",done:""};
+let curTab=null;
 function show(tab){
+  if(!dlg.open||reduceMotion||!curTab||curTab===tab||!adIn){curTab=tab;_show(tab);return}
+  curTab=tab;adIn.classList.add("swap");clearTimeout(adIn._sw);
+  adIn._sw=setTimeout(()=>{_show(tab);void adIn.offsetWidth;adIn.classList.remove("swap");
+    if(matchMedia("(hover:hover)").matches){const i=$("input:not([type=hidden]):not([type=checkbox])",views[tab]);i&&i.focus({preventScroll:true})}},210);
+}
+function _show(tab){
   Object.entries(views).forEach(([k,v])=>v.hidden=k!==tab);
   tabsBar.hidden=!(tab==="signup"||tab==="login");
   dlg.dataset.v={signup:"signup",done:"verify",login:"login",reset:"login",newpw:"login",bad:"login"}[tab]||"plain";
@@ -149,16 +156,8 @@ function burst(){
     return p;
   }));
 }
-async function celebrate(title,subtitle,btn,ms){
-  ms=ms||1900;
-  const r=adIn.getBoundingClientRect(),b=btn&&btn.getBoundingClientRect();
-  okEl.style.setProperty("--ox",b?Math.round(b.left+b.width/2-r.left)+"px":"50%");
-  okEl.style.setProperty("--oy",b?Math.round(b.top+b.height/2-r.top)+"px":"70%");
-  okEl.style.setProperty("--d",ms+"ms");
-  $("#okTitle").textContent=title;$("#okSub").textContent=subtitle;
-  burst();dlg.classList.add("celebrating");okEl.classList.remove("on");void okEl.offsetWidth;okEl.classList.add("on");
-  await wait(reduceMotion?500:ms+900);
-}
+// no success animation: just a short pause, then the caller closes the dialog
+async function celebrate(){await wait(150)}
 const hideOk=()=>{okEl.classList.remove("on");dlg.classList.remove("celebrating")};
 function openAuth(tab,msg){
   [fSignup,fLogin,fReset,fNewPw,fChange,fDelete,fSetPw].forEach(clearForm);
@@ -168,7 +167,7 @@ function openAuth(tab,msg){
   if(!dlg.open){dlg.showModal?dlg.showModal():dlg.setAttribute("open","");body.classList.add("lock")}
   setTimeout(()=>{const i=$("input:not([type=hidden]):not([type=checkbox])",views[tab||"signup"]);i&&i.focus({preventScroll:true})},60);
 }
-dlg.addEventListener("close",()=>body.classList.remove("lock"));
+dlg.addEventListener("close",()=>{curTab=null;body.classList.remove("lock")});
 dlg.addEventListener("click",e=>{if(e.target===dlg)shut()});
 $(".ad-x",dlg).addEventListener("click",shut);
 $$("[data-adtab]",dlg).forEach(b=>b.addEventListener("click",()=>{[fSignup,fLogin].forEach(clearForm);show(b.dataset.adtab)}));

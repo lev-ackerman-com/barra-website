@@ -9,7 +9,7 @@ addEventListener("pageshow",e=>{if(e.persisted)scrollTo(0,0)});
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const de=document.documentElement,body=document.body;
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const fine=matchMedia("(hover:hover) and (pointer:fine)").matches;
+const fine=matchMedia("(hover:hover) and (pointer:fine)").matches,coarse=matchMedia("(pointer:coarse)").matches;
 
 /* splash -> page ready */
 const ready=()=>{if(body.classList.contains("ready"))return;body.classList.add("ready");const s=$("#splash");s&&s.classList.add("hide")};
@@ -38,7 +38,7 @@ $$("[data-split]").forEach(el=>{
 
 /* reveal on scroll */
 const rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");rio.unobserve(e.target)}}),{threshold:.14,rootMargin:"0px 0px -6% 0px"});
-$$("[data-r],.split").filter(el=>!el.closest(".hero")).forEach(el=>rio.observe(el));
+$$("[data-r],.split").filter(el=>!el.closest(".hero")&&!el.closest("dialog")).forEach(el=>rio.observe(el));   /* ang password chips sa dialog ay hindi reveal-on-scroll */
 
 /* inertia scrolling for a mouse wheel (desktop only; trackpads and touch keep native) */
 if(!reduce&&!matchMedia("(pointer:coarse)").matches){
@@ -173,7 +173,7 @@ if(stage&&word&&cv&&bus8){
     }
     function emit(n,pw){
       const top=bus8.offsetTop,bh=bus8.offsetHeight;
-      for(let i=0;i<n&&parts.length<280;i++)parts.push({
+      for(let i=0;i<n&&parts.length<(coarse?70:280);i++)parts.push({
         x:ox+x+4+Math.random()*10,y:oy+top+bh*(.6+Math.random()*.35),
         vx:-(25+Math.random()*55)*(.5+pw),vy:-(8+Math.random()*26),
         r:6+Math.random()*7,g:18+Math.random()*22,a:.14+Math.random()*.1,age:0,life:1.5+Math.random()*1.3

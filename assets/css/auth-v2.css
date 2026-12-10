@@ -1,0 +1,77 @@
+/* Auth dialog v2. Original sliding panel kept; panel is now a blurred, faded photo that feathers into the card. */
+.adlg .ad-in{border:0;border-radius:26px;box-shadow:0 40px 90px -34px rgba(40,15,15,.45)}
+.adlg .ad-x,.adlg[data-v="plain"] .ad-x{background:rgba(58,23,30,.07);color:var(--ink);backdrop-filter:none}
+.adlg .ad-x:hover{background:rgba(58,23,30,.14)}
+.adlg .ad-x:focus,.adlg .ad-x:focus-visible{outline:0;box-shadow:none;background:rgba(58,23,30,.14)}
+
+/* photo: blurred + faded, no maroon wash, no blobs */
+.adlg .sd-bg::after,.adlg .sd-b1,.adlg .sd-b2,.adlg .sd-b3{display:none}
+.adlg .sd-img{inset:-8%;filter:blur(16px) saturate(.6);opacity:.55;animation:none}
+
+/* fields + buttons: no outlines */
+.adlg input:not([type=checkbox]):not([type=hidden]){border:0;border-radius:14px;background:rgba(58,23,30,.06);box-shadow:none;transition:background .2s}
+.adlg input:not([type=checkbox]):hover{background:rgba(58,23,30,.085)}
+.adlg input:not([type=checkbox]):focus,.adlg input:not([type=checkbox]):focus-visible{outline:0;border:0;box-shadow:none;background:rgba(58,23,30,.12)}
+.adlg input[aria-invalid="true"]{background:rgba(200,50,30,.1)}
+.adlg .ph{border:0;box-shadow:none;background:rgba(58,23,30,.06)}
+.adlg .ph:hover,.adlg .ph:focus-within{border:0;box-shadow:none;background:rgba(58,23,30,.1)}
+.adlg .ph b{border-right:0;padding-right:4px}
+.adlg .ph .ph-in,.adlg .ph .ph-in:hover,.adlg .ph .ph-in:focus{background:transparent}
+.adlg .ph:has(input[aria-invalid="true"]){background:rgba(200,50,30,.1)}
+.adlg .btn{border:0;box-shadow:none}
+.adlg .gbtn{border:0;background:rgba(58,23,30,.06);box-shadow:none}
+.adlg .gbtn:hover{background:rgba(58,23,30,.11)}
+.adlg .ad-tabs{background:rgba(58,23,30,.06);border:0}
+.adlg .ad-tabs button{border:0;box-shadow:none}
+.adlg .pw-rules li{border:0;background:rgba(58,23,30,.06)}
+.adlg .pw-rules li.ok{background:#e6f2dc}
+.adlg .ad-or::before,.adlg .ad-or::after{display:none}
+.adlg .ad-or{justify-content:center;margin:16px 0 12px}
+.adlg .ad-fine{margin-top:16px;line-height:1.55}
+.adlg .ad-fine a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--mute)}
+
+/* side text: dark on the faded photo, no boxes, no outlined button */
+.adlg .ad-side{color:var(--ink)}
+.adlg .sd-top b,.adlg .sd-body h4{color:var(--ink)}
+.adlg .sd-top small,.adlg .sd-body p{color:var(--mute)}
+.adlg .sd-eye{color:var(--red);text-transform:none;letter-spacing:0;font-size:.82rem}
+.adlg .sd-body li{padding:4px 0 4px 30px;background:none;border:0;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--ink)}
+.adlg .sd-body li::before{background:none;color:var(--red);font-size:.9rem;left:4px}
+.adlg .sd-btn{border:0;background:rgba(58,23,30,.09);color:var(--ink);box-shadow:none}
+.adlg .sd-btn:hover{background:rgba(58,23,30,.16);color:var(--ink);transform:none}
+
+/* switch: everything dissolves (fade + blur), layout changes while invisible, then dissolves back in */
+.adlg .ad-in .ad-pane,.adlg .ad-in .sd-top,.adlg .ad-in .sd-body{transition:opacity .3s ease,transform .3s ease,filter .3s ease}
+.adlg .ad-in .sd-bg{transition:opacity .3s ease}
+.adlg .ad-in.swap .ad-pane,.adlg .ad-in.swap .sd-top,.adlg .ad-in.swap .sd-body{opacity:0;transform:translateY(6px);filter:blur(7px);pointer-events:none;transition-duration:.2s}
+.adlg .ad-in.swap .sd-bg{opacity:0;transition-duration:.2s}
+@media (prefers-reduced-motion:reduce){.adlg .ad-in .ad-pane,.adlg .ad-in .sd-top,.adlg .ad-in .sd-body,.adlg .ad-in .sd-bg{transition:none}}
+
+/* ---- phone / small: single column, photo fades in from the top ---- */
+@media (max-width:899px),(max-height:559px){
+  .adlg .ad-side,.adlg[data-v="plain"] .ad-side{display:block;position:absolute;inset:0;left:0;width:auto;height:auto;padding:0;background:none;pointer-events:none;z-index:0;border-radius:0}
+  .adlg .ad-side .sd-top,.adlg .ad-side .sd-body{display:none!important}
+  .adlg .sd-bg{height:100%;-webkit-mask-image:linear-gradient(180deg,#000 0,transparent 46%);mask-image:linear-gradient(180deg,#000 0,transparent 46%)}
+  .adlg .sd-img{inset:-10% -10% 0 -10%;opacity:.42}
+  .adlg .ad-in .ad-pane{padding:26px 26px 22px}
+  .adlg[data-v] .ad-in .ad-brand{display:flex}
+  .adlg .ad-in .ad-tabs:not([hidden]){display:grid}
+  .adlg .ad-in #adTitle{font-size:1.7rem}
+}
+@media (max-width:520px){.adlg .ad-in .ad-pane{padding:22px 18px 18px}}
+
+/* ---- desktop: original slide kept. Panel is wider than its visible part so both edges feather into the card ---- */
+@media (min-width:900px) and (min-height:560px){
+  .adlg:not([data-v="plain"]) .ad-in{height:min(720px,calc(100dvh - 24px))}
+  .adlg[data-v]:not([data-v="plain"]) .ad-in .ad-side{z-index:auto;width:calc(var(--pw) + 36%);left:-18%;padding:30px calc(18% + 34px) 40px;border-radius:0;background:none;transition:none}
+  .adlg[data-v="login"]:not([data-v="plain"]) .ad-in .ad-side{left:calc(100% - var(--pw) - 18%);border-radius:0}
+  .adlg[data-v]:not([data-v="plain"]) .ad-in .sd-bg{z-index:0;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 23.7%,#000 76.3%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 23.7%,#000 76.3%,transparent 100%)}
+  .adlg[data-v]:not([data-v="plain"]) .ad-in .sd-top,.adlg[data-v]:not([data-v="plain"]) .ad-in .sd-body{z-index:5}
+}
+.adlg .sd-body p,.adlg .sd-top small{color:rgba(42,16,21,.72)}
+
+.adlg .sd-bg::after{display:block;background:rgba(255,250,243,.38)}
+.adlg .sd-body p{font-weight:500;color:rgba(42,16,21,.85)}
+.adlg .sd-body li{color:rgba(42,16,21,.92)}
+.adlg .sd-btn{background:#fffaf3;color:var(--ink);font-weight:700;box-shadow:0 10px 22px -12px rgba(58,23,30,.55);border:0}
+.adlg .sd-btn:hover{background:#fff;color:var(--ink);transform:translateY(-1px)}

@@ -3,6 +3,7 @@
    Walang JS na gumagalaw sa bus: fixed siya sa gitna, at ang mga section na ang tumatakip. Kaya hindi nahuhuli sa scroll.
    Image: assets/images/top-view-bus.png (nakaharap sa kanan ang orihinal; iniikot dito pababa). */
 (()=>{
+if(!matchMedia("(min-width:1240px)").matches)return;   /* phone/tablet: walang kalsada, walang 1.4MB na bus image */
 const FROM="Alabang TSC",TO="PITX";   /* pangalan ng terminal sa taas at sa baba */
 const tick=document.querySelector(".tick"),foot=document.querySelector("footer.foot");
 if(!tick||!foot)return;

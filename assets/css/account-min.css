@@ -1,0 +1,40 @@
+/* My account page: refinement on top of the existing site styles.
+   Keeps the Barra's look (cream paper, wine, yellow, red, Bricolage + serif accent),
+   removes the decorative extras and uses the page width better. */
+
+/* ---- page: flat background, no dotted grid ---- */
+body.page-account{background:var(--bg)}
+body.page-account::before{display:none}
+
+/* ---- width: wider, and heading + content share the same left edge ---- */
+body.page-account #account{max-width:1680px;padding-left:5vw;padding-right:5vw}
+body.page-account #account>.head{max-width:none}
+
+/* ---- tabs: same pill as the nav, no drop shadow ---- */
+body.page-account .ptabs button.on{box-shadow:none}
+
+/* ---- profile banner: solid wine, no dots, no glow, no dashed strip, no glass tiles ---- */
+body.page-account .pf-top{padding:26px 32px;border-radius:20px;background:var(--wine);box-shadow:none}
+body.page-account .pf-top::before,body.page-account .pf-top::after{display:none}
+body.page-account .av{border:0;box-shadow:none}
+body.page-account .pf-stats{gap:0}
+body.page-account .pf-stats div{padding:2px 26px;border:0;border-left:1px solid rgba(255,255,255,.18);border-radius:0;background:none}
+body.page-account .pf-stats div:first-child{border-left:0}
+body.page-account .pf-stats div:last-child{padding-right:0}
+
+/* ---- cards: same cream paper, calmer ---- */
+body.page-account .pcard,body.page-account .pcard.pc-personal{border-radius:18px;box-shadow:none}
+body.page-account .pc-i{width:auto;height:auto;border-radius:0;background:none;color:var(--red)}
+body.page-account .pc-i svg{width:22px;height:22px}
+body.page-account .pgrid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+
+/* ---- services hero + request list: same treatment ---- */
+body.page-account .sv-hero{box-shadow:none}
+body.page-account .sv-hero::before,body.page-account .sv-hero::after{display:none}
+body.page-account .svc:hover{transform:none;box-shadow:none}
+body.page-account .reqs{box-shadow:none}
+
+@media (max-width:700px){
+  body.page-account .pf-stats div{padding:2px 18px}
+  body.page-account .pf-stats div:first-child{padding-left:0}
+}

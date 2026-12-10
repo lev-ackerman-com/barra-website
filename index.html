@@ -12,7 +12,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/extras.css">
+<link rel="stylesheet" href="assets/css/auth-v3.css">
 <link rel="stylesheet" href="assets/css/map.css">
+<link rel="stylesheet" href="assets/css/account-min.css">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -354,38 +356,42 @@
 <dialog class="adlg" id="authDlg" aria-labelledby="adTitle">
   <div class="ad-in">
     <svg class="ad-syms" width="0" height="0" aria-hidden="true" focusable="false"><defs>
-      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
       <symbol id="i-at" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></symbol>
-      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
-      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
-      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
-      <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.4 6.5C3.8 8.3 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.8-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M10.73 5.08a10.74 10.74 0 0 1 11.2 6.57 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-1.44 2.49"/><path d="M14.08 14.16a3 3 0 0 1-4.24-4.24"/><path d="M17.48 17.5a10.75 10.75 0 0 1-15.42-5.15 1 1 0 0 1 0-.7 10.75 10.75 0 0 1 4.45-5.14"/><path d="m2 2 20 20"/></symbol>
+      <symbol id="i-quote" viewBox="0 0 24 24"><path class="d" d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4M9 12h6M9 16h4"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path class="d" d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M12 8.4v3.6M12 14.6v.01"/></symbol>
+      <symbol id="i-lost" viewBox="0 0 24 24"><circle class="d" cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6M9.3 9.7a1.9 1.9 0 1 1 2.6 1.8c-.5.3-.9.6-.9 1.2M11 14.9v.01"/></symbol>
+      <symbol id="i-route" viewBox="0 0 24 24"><circle class="d" cx="6" cy="18" r="2.5"/><circle class="d" cx="18" cy="5.2" r="2.5"/><path d="M8.5 18h6a3.2 3.2 0 0 0 0-6.4h-5a3.2 3.2 0 0 1 0-6.4h6"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle class="d" cx="12" cy="12" r="9"/><path d="M12 7v5l3.3 2"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path class="d" d="M21 3 3 10.5l7 3 3 7z"/><path d="M21 3 10 13.5"/></symbol>
+      <symbol id="i-card" viewBox="0 0 24 24"><rect class="d" x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M5.8 16.4c.7-1.6 1.8-2.2 3.2-2.2s2.5.6 3.2 2.2M14.6 10h3.4M14.6 13.5h2.6"/></symbol>
+      <symbol id="i-mailopen" viewBox="0 0 24 24"><path class="d" d="M3 10.5 12 4l9 6.5V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m3.5 10.8 8.5 5.7 8.5-5.7"/></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
     </defs></svg>
     <button type="button" class="ad-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 
     <aside class="ad-side" aria-hidden="false">
-      <div class="sd-bg" aria-hidden="true"><i class="sd-img"></i><i class="sd-b1"></i><i class="sd-b2"></i><i class="sd-b3"></i></div>
-      <div class="sd-top"><img src="assets/images/logo-white.png" alt="" height="34"><span><b>Barra's</b><small>Transportation Services</small></span></div>
+      <div class="sd-bg" aria-hidden="true">
+        <div class="sd-ly a"><i class="bl b1"></i><i class="bl b2"></i><i class="bl b3"></i><i class="bl b4"></i></div>
+        <div class="sd-ly b"><i class="bl b1"></i><i class="bl b2"></i><i class="bl b3"></i><i class="bl b4"></i></div>
+      </div>
+      <div class="sd-top"><img src="assets/images/logo.png" alt="" height="34"><span><b>Barra's</b><small>Transportation Services</small></span></div>
       <div class="sd-body sd-signup">
-        <small class="sd-eye">New account</small>
-        <h4>Everything you need from Barra's, in one place.</h4>
-        <ul><li>Request a quotation for bus rental</li><li>File a complaint or send feedback</li><li>Report a lost item</li><li>Follow every request in My requests</li></ul>
-        <p>Already have an account?</p>
-        <button type="button" class="sd-btn" data-adtab="login">Log in</button>
+        <h4>One account for every request.</h4>
+        <p>Send requests and follow their status in one place.</p>
       </div>
       <div class="sd-body sd-verify">
-        <small class="sd-eye">Almost there</small>
         <h4>One last step before you start.</h4>
-        <ul><li>Open the link we sent to your Gmail</li><li>Come back here and press I've verified</li><li>Then send requests anytime</li></ul>
+        <p>Open the link we sent to your Gmail, then press I've verified.</p>
       </div>
       <div class="sd-body sd-login">
-        <small class="sd-eye">Welcome back</small>
-        <h4>Good to see you again.</h4>
-        <ul><li>Check the status of your requests</li><li>Send a new request in a few taps</li><li>Update your profile and password</li></ul>
-        <p>New to Barra's Transportation?</p>
-        <button type="button" class="sd-btn" data-adtab="signup">Create account</button>
+        <h4>Your requests, all in one place.</h4>
+        <p>Log in to see replies, quotations and the status of your trips.</p>
       </div>
-      <div class="sd-road" aria-hidden="true"><img src="assets/images/top-view-bus.png" alt="" width="150" height="50"></div>
     </aside>
 
     <div class="ad-pane" id="adPane">
@@ -410,6 +416,7 @@
         <span class="fe" data-for="agree" role="alert"></span>
         <button class="btn" type="submit" data-busy="Creating your account…" data-busy2="Almost there…">Create account</button>
         <p class="af-msg" role="alert"></p>
+        <p class="ad-sw">Already have an account? <button type="button" class="lnk" data-adtab="login">Log in</button></p>
       </form>
 
       <form id="fLogin" novalidate hidden>
@@ -418,6 +425,7 @@
         <button class="lnk fp" type="button" data-adgo="reset">Forgot password?</button>
         <button class="btn" type="submit" data-busy="Checking your details…" data-busy2="Logging you in…">Log in</button>
         <p class="af-msg" role="alert"></p>
+        <p class="ad-sw">New to Barra's? <button type="button" class="lnk" data-adtab="signup">Create account</button></p>
       </form>
 
       <form id="fReset" novalidate hidden>
@@ -488,7 +496,7 @@
       <div class="ad-g">
         <div class="ad-or"><span>or</span></div>
         <button type="button" class="gbtn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button>
-        <p class="ad-fine">Only Gmail accounts are accepted.</p>
+        <p class="ad-fine">By continuing, you agree to our <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
       </div>
     </div>
 
@@ -501,7 +509,6 @@
         <p id="okSub">Taking you to your account…</p>
         <div class="ok-bar" aria-hidden="true"><i></i></div>
       </div>
-      <div class="ok-road" aria-hidden="true"><img src="assets/images/top-view-bus.png" alt="" width="150" height="50"></div>
     </div>
   </div>
 </dialog>
@@ -520,5 +527,6 @@
 <script src="assets/js/road.js"></script>
 <script src="assets/js/map.js"></script>
 <script src="assets/js/mobile.js"></script>
+<script src="assets/js/reveal.js"></script>
 </body>
 </html>

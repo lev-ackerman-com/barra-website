@@ -618,12 +618,6 @@ body.page-account #account>.head>p:last-child{max-width:46ch;margin-top:12px;col
 .sd-btn{position:relative;overflow:hidden;padding:11px 28px;border:1.5px solid rgba(246,241,231,.85);border-radius:999px;background:linear-gradient(#f6f1e7,#f6f1e7) no-repeat bottom/100% 0;color:#f6f1e7;font:700 .88rem "Bricolage Grotesque",sans-serif;cursor:pointer;transition:background-size .45s var(--ease),color .25s,transform .3s var(--ease)}
 .sd-btn:hover{background-size:100% 100%;color:#3a171e;transform:translateY(-2px)}
 
-/* kalsada + bus */
-.sd-road{position:absolute;z-index:2;left:0;right:0;bottom:0;height:30px;background:linear-gradient(to top,rgba(18,7,10,.72),rgba(18,7,10,.3));border-top:1px solid rgba(255,255,255,.1);overflow:hidden}
-.sd-road::before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;background:linear-gradient(90deg,var(--yel) 0 16px,transparent 16px) 0 0/34px 100% repeat-x;opacity:.9;animation:roadMove .7s linear infinite}
-@keyframes roadMove{to{background-position:-34px 0}}
-.sd-road img{position:absolute;top:50%;left:-120px;width:auto;height:20px;transform:translateY(-50%);filter:drop-shadow(0 4px 4px rgba(0,0,0,.55));animation:busDrive 7s linear infinite}
-@keyframes busDrive{from{left:-130px}to{left:calc(100% + 30px)}}
 
 /* ---- pane (dito ang title at forms; ito ang nag-i-scroll) ---- */
 .ad-pane{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;padding:22px 22px 20px;scrollbar-width:thin}
@@ -790,11 +784,6 @@ body.page-account #account>.head>p:last-child{max-width:46ch;margin-top:12px;col
 .ad-ok.on .ok-bar{animation:adField .5s 1s var(--ease) both}
 .ad-ok.on .ok-bar i{animation:okBar var(--d,1900ms) .9s linear forwards}
 @keyframes okBar{to{transform:scaleX(1)}}
-.ok-road{position:absolute;left:0;right:0;bottom:0;height:34px;background:rgba(18,7,10,.4);overflow:hidden}
-.ok-road::before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;background:linear-gradient(90deg,var(--yel) 0 16px,transparent 16px) 0 0/34px 100% repeat-x;opacity:.85}
-.ad-ok.on .ok-road::before{animation:roadMove .45s linear infinite}
-.ok-road img{position:absolute;top:50%;left:-140px;height:22px;width:auto;transform:translateY(-50%);filter:drop-shadow(0 4px 4px rgba(0,0,0,.5))}
-.ad-ok.on .ok-road img{animation:busDrive 2.1s .5s cubic-bezier(.5,0,.6,1) both}
 /* confetti */
 .ok-cf{position:absolute;z-index:3;left:50%;top:42%;width:0;height:0}
 .ok-cf i{position:absolute;left:0;top:0;width:var(--w,8px);height:var(--h,12px);border-radius:2px;background:var(--c,#f2b705);opacity:0}
@@ -806,7 +795,7 @@ body.page-account #account>.head>p:last-child{max-width:46ch;margin-top:12px;col
   .adlg:not([data-v="plain"]){width:min(980px,calc(100vw - 48px))}
   .adlg:not([data-v="plain"]) .ad-in{--pw:40%;--cw:420px;height:min(690px,calc(100dvh - 24px))}
   .adlg[data-v="signup"] .ad-in{--cw:520px}
-  .ad-side{position:absolute;top:0;bottom:0;left:0;width:var(--pw);height:auto;padding:30px 34px 92px;border-radius:0 120px 90px 0;
+  .ad-side{position:absolute;top:0;bottom:0;left:0;width:var(--pw);height:auto;padding:30px 34px 40px;border-radius:0 120px 90px 0;
     transition:left .85s cubic-bezier(.65,0,.35,1),border-radius .85s cubic-bezier(.65,0,.35,1)}
   .adlg[data-v="login"] .ad-side{left:calc(100% - var(--pw));border-radius:120px 0 0 90px}
   .sd-top{flex:none}
@@ -818,8 +807,6 @@ body.page-account #account>.head>p:last-child{max-width:46ch;margin-top:12px;col
   .sd-body li:nth-child(1){animation-delay:.42s}.sd-body li:nth-child(2){animation-delay:.5s}.sd-body li:nth-child(3){animation-delay:.58s}.sd-body li:nth-child(4){animation-delay:.66s}
   .sd-body ul{width:100%}
   .sd-body p{animation-delay:.72s}.sd-btn{animation-delay:.8s}
-  .sd-road{height:74px}
-  .sd-road img{height:52px;animation-duration:8s}
   .ad-pane{padding:24px 38px 20px;transition:padding .85s cubic-bezier(.65,0,.35,1)}
   .adlg[data-v="signup"] .ad-pane,.adlg[data-v="verify"] .ad-pane{padding-left:calc(var(--pw) + 38px)}
   .adlg[data-v="login"] .ad-pane{padding-right:calc(var(--pw) + 38px)}
@@ -856,7 +843,6 @@ body.page-account #account>.head>p:last-child{max-width:46ch;margin-top:12px;col
   .adlg .adlg .ad-or{margin:10px 0 8px}
   .sd-body h4{font-size:1.55rem;margin-bottom:14px}
   .sd-body ul{gap:7px;margin-bottom:16px}
-  .sd-road{height:60px}
 }
 @media(max-width:380px){.adlg #fSignup .nm2{grid-template-columns:1fr}}
 @media(max-width:640px){.adlg .ad-pane{padding:18px 18px 16px}#adTitle{font-size:1.45rem}.ad-ok .ok-in h3{font-size:1.45rem}}
@@ -864,7 +850,6 @@ body.page-account #account>.head>p:last-child{max-width:46ch;margin-top:12px;col
   .adlg *,.adlg *::before,.adlg *::after{animation:none!important;transition:none!important}
   .ad-ok .rc,.ad-ok .rk{stroke-dashoffset:0!important}
   .ad-ok .ok-in h3,.ad-ok .ok-in p,.ad-ok .ok-bar{opacity:1!important}
-  .sd-road img,.ok-road img{display:none}
 }
 .adlg #adDone .lnk{justify-self:center}
 .adlg #adDone .af-msg{text-align:center}
@@ -893,7 +878,6 @@ body.page-account #account>.head>p:last-child{max-width:46ch;margin-top:12px;col
 .adlg.celebrating .ad-in>:not(.ad-ok){opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
 .ad-ok{background:transparent;color:#fff;clip-path:none;opacity:0;transition:opacity .35s ease,visibility 0s .35s}
 .ad-ok.on{clip-path:none;opacity:1;transition:opacity .4s .1s ease,visibility 0s}
-.ok-road,.ok-bar{display:none!important}
 .ok-in{padding:0 24px}
 .ok-ring{width:132px;height:132px;filter:drop-shadow(0 10px 30px rgba(242,183,5,.35))}
 .ok-ring .rc{fill:rgba(242,183,5,.16);stroke:var(--yel)}
@@ -973,7 +957,7 @@ html,body,.ad-pane,*{scrollbar-width:none;-ms-overflow-style:none}
 @media(max-width:899px){
   body.kb .adlg{margin-top:calc(var(--vvt,0px) + 12px);margin-bottom:auto}
   body.kb .ad-side{height:58px;padding-top:11px}
-  body.kb .ad-side .sd-top small,body.kb .ad-side .sd-road{display:none}
+  body.kb .ad-side .sd-top small{display:none}
   body.kb .ad-x{top:11px}
   body.kb .ad-pane{padding-bottom:28px}
   body.kb .chat,body.kb .btt{display:none}
@@ -981,3 +965,77 @@ html,body,.ad-pane,*{scrollbar-width:none;-ms-overflow-style:none}
 }
 /* sa page forms: kapag nag-focus, hindi dapat dumikit sa gilid ng screen */
 input,textarea,select,.sel-btn{scroll-margin:96px 0 120px}
+
+/* =====================================================================
+   PERFORMANCE: phones at tablets (login/signup lag, scroll lag)
+   Ang pinakamabigat: blur sa buong screen, gumagalaw na blurred image, 3 blobs na may blend-mode,
+   at mga animation sa background ng page habang bukas ang dialog. Lahat ng iyon ay tinanggal dito.
+   ===================================================================== */
+@media(max-width:899px),(pointer:coarse){
+  .grain{display:none}                                   /* full-screen noise overlay: mahal sa bawat scroll */
+  /* dialog */
+  .adlg::backdrop{background:rgba(26,10,14,.84);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .adlg[open]{animation-duration:.32s}
+  .adlg[open]::backdrop{animation-duration:.25s}
+  .sd-img,.sd-b1,.sd-b2,.sd-b3{display:none}             /* blurred photo + gumagalaw na blobs */
+  .sd-bg::after{background:linear-gradient(135deg,#3a171e 0,#6b2230 58%,#b23a22 100%)}
+  .ad-x,.sd-body li{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .adlg form>*,.ad-g{animation:none}                     /* walang stagger sa bawat field pag lumipat ng Sign up / Log in */
+  .adlg .btn::before{display:none}
+  .ad-in{box-shadow:0 24px 48px -24px rgba(0,0,0,.65)}
+  /* page */
+  .hero-img{animation:none;filter:none}                  /* ang drift + blur ay nire-repaint bawat frame */
+  .btn.ghost{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,255,255,.18)}
+  .nav.solid::before,body.page-account .nav::before{background:rgba(244,236,225,.97);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .stage .bus{filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}   /* walang SVG "toon" filter sa phone */
+}
+/* habang bukas ang login/signup, i-pause ang animation sa likod (lahat ng screen) */
+html:has(#authDlg[open]) :is(.hero-img,.tick-in,.rd-smoke i,.sp-bar){animation-play-state:paused}
+@media(max-width:640px){.ad-side{background-image:none}}
+
+/* =====================================================================
+   TEXT ANIMATIONS PER SECTION  (reveal.js)
+   idx label: slide + linya na lumalaki | headline: salita-por-salita na umaangat, may marker sa <em>
+   paragraph: fade-up | listahan (trips, steps, FAQ, reviews): sunod-sunod | numero: nagbibilang
+   transform at opacity lang ang ginagalaw, kaya magaan sa phone.
+   ===================================================================== */
+.js .head[data-r]{opacity:1;transform:none}              /* hindi na buong block ang nagfa-fade; ang text sa loob ang gumagalaw */
+
+.js .head[data-r] .idx,.js .how[data-r] .idx{display:flex;align-items:center;gap:12px;opacity:0;transform:translateX(-14px);transition:opacity .6s var(--ease),transform .8s var(--ease)}
+.js .head[data-r] .idx::after,.js .how[data-r] .idx::after{content:"";flex:none;height:1px;width:0;background:currentColor;opacity:.5;transition:width 1s .2s var(--ease)}
+.js .head[data-r].in .idx,.js .how[data-r].in .idx{opacity:1;transform:none}
+.js .head[data-r].in .idx::after,.js .how[data-r].in .idx::after{width:clamp(28px,10vw,72px)}
+.idx .num{font-variant-numeric:tabular-nums}
+
+.js .head[data-r]>p:not(.idx),.js .how[data-r]>div>p:not(.idx){opacity:0;transform:translateY(16px);transition:opacity .8s .38s var(--ease),transform .9s .38s var(--ease)}
+.js .head[data-r].in>p:not(.idx),.js .how[data-r].in>div>p:not(.idx){opacity:1;transform:none}
+.js .head[data-r]>p.ask{transition-delay:.5s}
+
+/* headline words */
+.js .split .w i{transition-duration:.9s}
+.js .split em .w{padding-right:.14em;margin-right:-.14em;padding-bottom:.22em}
+.js h2.split em{--hl:rgba(242,183,5,.4);background:linear-gradient(var(--hl),var(--hl)) no-repeat 0 86%/0 .3em;transition:background-size .9s .75s var(--ease)}
+.js h2.split.in em{background-size:100% .3em}
+.how h2.split em{--hl:transparent}
+
+/* listahan: sunod-sunod (--k ay nilalagay ng reveal.js) */
+.js .rv[data-r]{opacity:1;transform:none}
+.js .rv>*{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease) calc(var(--k,0)*70ms),transform .9s var(--ease) calc(var(--k,0)*70ms),background-color .3s,padding .4s var(--ease)}
+.js .rv.in>*{opacity:1;transform:none}
+.js .rv>.spine{opacity:1;transform:none}
+
+@media(max-width:640px){
+  .js .split .w i{transition-duration:.7s;transition-delay:calc(var(--i)*40ms)}
+  .js .rv>*{transform:translateY(16px);transition-duration:.6s,.7s,.3s,.4s;transition-delay:calc(var(--k,0)*45ms),calc(var(--k,0)*45ms),0s,0s}
+  .js .head[data-r]>p:not(.idx),.js .how[data-r]>div>p:not(.idx){transform:translateY(12px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .js .head[data-r] .idx,.js .how[data-r] .idx,.js .head[data-r]>p,.js .how[data-r]>div>p,.js .rv>*{opacity:1!important;transform:none!important}
+  .js .head[data-r] .idx::after{width:40px}
+}
+
+/* password chips sa dialog ay may data-r pero hindi reveal-on-scroll */
+.js .pw-rules li[data-r]{opacity:1;transform:none}
+
+/* banner sa phone: wala na ang kalsada, kaya mas maikli */
+@media(max-width:899px){.ad-side{height:76px}}
