@@ -38,7 +38,9 @@ $$("[data-split]").forEach(el=>{
 
 /* reveal on scroll */
 const rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");rio.unobserve(e.target)}}),{threshold:.14,rootMargin:"0px 0px -6% 0px"});
-$$("[data-r],.split").filter(el=>!el.closest(".hero")&&!el.closest("dialog")).forEach(el=>rio.observe(el));   /* ang password chips sa dialog ay hindi reveal-on-scroll */
+$$("[data-r],.split").filter(el=>!el.closest(".hero")&&!el.closest("dialog")&&!el.closest(".gal")).forEach(el=>rio.observe(el));
+/* gallery: ang figure ay naka-clip-path (0 ang nakikita), kaya hindi umaabot sa threshold ang observer niya. Ang buong .gal ang binabantayan natin. */
+$$(".gal").forEach(g=>{const gio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){$$("figure",g).forEach(f=>f.classList.add("in"));gio.disconnect()}}),{threshold:.08,rootMargin:"0px 0px -4% 0px"});gio.observe(g)});   /* ang password chips sa dialog ay hindi reveal-on-scroll */
 
 /* inertia scrolling for a mouse wheel (desktop only; trackpads and touch keep native) */
 if(!reduce&&!matchMedia("(pointer:coarse)").matches){

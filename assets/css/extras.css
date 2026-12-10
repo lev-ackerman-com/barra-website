@@ -1039,3 +1039,11 @@ html:has(#authDlg[open]) :is(.hero-img,.tick-in,.rd-smoke i,.sp-bar){animation-p
 
 /* banner sa phone: wala na ang kalsada, kaya mas maikli */
 @media(max-width:899px){.ad-side{height:76px}}
+
+/* gallery on tablet/phone: the desktop "offset plates" rules were overlapping the photos */
+@media(max-width:960px){.gal{grid-template-columns:1fr 1fr;grid-template-rows:none;gap:14px;align-items:stretch}.gal figure:nth-child(n){grid-column:auto;grid-row:auto;margin-top:0;aspect-ratio:4/3}.gal figure:nth-child(1),.gal figure:nth-child(4){grid-column:1/-1;aspect-ratio:16/10}}
+@media(max-width:420px){.gal{gap:10px}.gal figure::after{left:8px;top:8px;padding:5px 7px;font-size:.6rem}}
+/* nav was wider than the screen at 961-1180px (iPad landscape / small laptops): Rent a bus was cut off */
+@media(min-width:961px) and (max-width:1180px){.nav{gap:12px}.count{display:none}#menu a{padding:7px 11px;font-size:.86rem}.nr{gap:10px}.brand small{display:none}}
+/* bigger tap targets on touch screens (footer links, Log in, Show full route, Start a conversation) */
+@media(pointer:coarse){.au{min-height:42px}.rmap-fit{min-height:44px;padding:10px 4px}.foot-in p a,.copy a,.convo a{display:inline-block;padding:10px 0}.foot-in p br{display:none}.foot-in p a[data-open]{display:block}}
