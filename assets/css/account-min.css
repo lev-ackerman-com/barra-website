@@ -1,6 +1,9 @@
 /* My account page: refinement on top of the existing site styles.
    Keeps the Barra's look (cream paper, wine, yellow, red, Bricolage + serif accent),
-   removes the decorative extras and uses the page width better. */
+   removes the decorative extras and uses the page width better.
+   NOTE: this file loads last, so every rule here beats extras.css. Anything that changes
+   layout (grid columns, padding) MUST have its own media query here, otherwise it silently
+   cancels the responsive rules in extras.css. */
 
 /* ---- page: flat background, no dotted grid ---- */
 body.page-account{background:var(--bg)}
@@ -13,20 +16,38 @@ body.page-account #account>.head{max-width:none}
 /* ---- tabs: same pill as the nav, no drop shadow ---- */
 body.page-account .ptabs button.on{box-shadow:none}
 
-/* ---- profile banner: solid wine, no dots, no glow, no dashed strip, no glass tiles ---- */
-body.page-account .pf-top{padding:26px 32px;border-radius:20px;background:var(--wine);box-shadow:none}
+/* ---- profile banner: warm cream + yellow, dark text (shows the member's name) ---- */
+body.page-account .pf-top{
+  position:relative;overflow:hidden;
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px 24px;
+  padding:26px 32px;margin-bottom:20px;border-radius:22px;
+  color:var(--ink);border:1px solid #ecd9a8;box-shadow:none;
+  background:radial-gradient(560px 260px at 100% 0,rgba(242,183,5,.34),transparent 70%),linear-gradient(135deg,#fffaf0 0%,#fdf1d2 100%)}
 body.page-account .pf-top::before,body.page-account .pf-top::after{display:none}
-body.page-account .av{border:0;box-shadow:none}
-body.page-account .pf-stats{gap:0}
-body.page-account .pf-stats div{padding:2px 26px;border:0;border-left:1px solid rgba(255,255,255,.18);border-radius:0;background:none}
-body.page-account .pf-stats div:first-child{border-left:0}
-body.page-account .pf-stats div:last-child{padding-right:0}
+body.page-account .av{width:68px;height:68px;border:0;background:var(--wine);color:var(--yel);font-size:1.8rem;box-shadow:0 0 0 4px rgba(255,255,255,.75)}
+body.page-account .pf-id{min-width:0}
+body.page-account .pf-id h3{color:var(--ink);font-size:clamp(1.45rem,3.2vw,2.05rem);font-weight:800;letter-spacing:-.035em;line-height:1.08;overflow-wrap:anywhere;word-break:break-word}
+body.page-account .pf-meta{margin-top:10px}
+body.page-account .pf-top .vbadge{padding:4px 11px;background:#e6f2dc;color:#2c6612;border:1px solid rgba(44,102,18,.22)}
+body.page-account .pf-top .since{color:var(--mute)}
+body.page-account .pf-top .since b{color:var(--ink);font-weight:700}
+body.page-account .pf-stats{gap:10px;grid-template-columns:repeat(3,minmax(78px,1fr))}
+body.page-account .pf-stats div{padding:11px 16px;text-align:left;background:rgba(255,255,255,.78);border:1px solid rgba(58,23,30,.1);border-radius:14px}
+body.page-account .pf-stats b{color:var(--ink);font-size:1.65rem}
+body.page-account .pf-stats span{color:var(--mute);font-weight:700}
 
 /* ---- cards: same cream paper, calmer ---- */
 body.page-account .pcard,body.page-account .pcard.pc-personal{border-radius:18px;box-shadow:none}
 body.page-account .pc-i{width:auto;height:auto;border-radius:0;background:none;color:var(--red)}
 body.page-account .pc-i svg{width:22px;height:22px}
-body.page-account .pgrid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+
+/* ---- two columns on desktop, ONE column on tablet and phone ---- */
+@media (min-width:1001px){
+  body.page-account .pgrid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+}
+@media (max-width:1000px){
+  body.page-account .pgrid{grid-template-columns:minmax(0,1fr);gap:14px}
+}
 
 /* ---- services hero + request list: same treatment ---- */
 body.page-account .sv-hero{box-shadow:none}
@@ -34,7 +55,26 @@ body.page-account .sv-hero::before,body.page-account .sv-hero::after{display:non
 body.page-account .svc:hover{transform:none;box-shadow:none}
 body.page-account .reqs{box-shadow:none}
 
-@media (max-width:700px){
-  body.page-account .pf-stats div{padding:2px 18px}
-  body.page-account .pf-stats div:first-child{padding-left:0}
+/* ---- tablet ---- */
+@media (max-width:760px){
+  body.page-account .pf-top{grid-template-columns:auto minmax(0,1fr);padding:22px 20px;border-radius:20px}
+  body.page-account .pf-stats{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}
+  body.page-account .av{width:58px;height:58px;font-size:1.5rem}
+}
+
+/* ---- phone ---- */
+@media (max-width:640px){
+  body.page-account #account{padding-left:16px;padding-right:16px}
+  body.page-account .pf-top{gap:14px 14px;padding:18px 16px}
+  body.page-account .pf-stats{gap:8px}
+  body.page-account .pf-stats div{padding:10px 12px}
+  body.page-account .pf-stats b{font-size:1.4rem}
+  body.page-account .pf-stats span{font-size:.72rem}
+  /* Sign-in and security: label above value, so a long Gmail never squeezes the text */
+  body.page-account .kv>div{flex-direction:column;align-items:flex-start;gap:2px;padding:11px 14px}
+  body.page-account .kv dd{text-align:left;width:100%}
+}
+@media (max-width:360px){
+  body.page-account .pf-top{grid-template-columns:minmax(0,1fr)}
+  body.page-account .av{width:52px;height:52px}
 }

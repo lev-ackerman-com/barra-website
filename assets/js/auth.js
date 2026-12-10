@@ -725,6 +725,9 @@ function renderProfile(){
   const p=S.profile||{},n=p.name||"";
   $("#acName").textContent=p.firstName||first(n)||"there";
   $("#acAv").textContent=(n.trim()[0]||"B").toUpperCase();
+  /* profile card: full name (First Last) instead of the "Your profile" label */
+  const full=((p.firstName&&p.lastName?p.firstName+" "+p.lastName:n)||(S.user&&S.user.displayName)||"").trim();
+  $("#acFull").textContent=full||"Your profile";
   const sp=splitName(n);fProfile.elements.firstName.value=p.firstName||sp.f;fProfile.elements.lastName.value=p.lastName||sp.l;
   fProfile.elements.email.value=(S.user&&S.user.email)||"";
   const un=fProfile.elements.username;un.value=p.username||"";un.readOnly=!!p.username;un.tabIndex=p.username?-1:0;

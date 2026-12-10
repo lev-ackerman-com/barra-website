@@ -23,6 +23,9 @@ import JavaScriptObfuscator from 'javascript-obfuscator';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(ROOT, 'dist');
 const SKIP = new Set(['dist', 'node_modules', 'tools', 'build.mjs', 'package.json', 'package-lock.json', 'README.md', 'firestore.rules', 'worker', 'wrangler.jsonc', '.dev.vars', '.git', '.gitignore', '.DS_Store']);
+/* NEVER publish secrets or notes: Firebase admin / service-account keys, env files, README.txt.
+   Anything in dist/ is downloadable by anyone, so these are blocked by name and by pattern. */
+const SECRET = (rel) => /(^|\/)(firebase-adminsdk|serviceaccount|service-account)[^/]*\.json$/i.test(rel) || /(^|\/)barras-website[^/]*\.json$/i.test(rel) || /(^|\/)\.env/i.test(rel) || /(^|\/)README\.(txt|md)$/i.test(rel) || /\.(pem|key)$/i.test(rel);
 const hash = (s) => createHash('sha1').update(s).digest('hex').slice(0, 8);
 const read = (r) => readFile(path.join(ROOT, r), 'utf8');
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -53,6 +56,7 @@ async function walk(dir, out = []) {
   for (const e of await readdir(dir, { withFileTypes: true })) {
     if (SKIP.has(e.name)) continue;
     const p = path.join(dir, e.name);
+    if (SECRET(path.relative(ROOT, p).split(path.sep).join('/'))) continue;
     e.isDirectory() ? await walk(p, out) : out.push(path.relative(ROOT, p).split(path.sep).join('/'));
   }
   return out;
