@@ -1,7 +1,7 @@
 /* Cloudflare Worker: sariling emails ng Barra's Transportation Services (password reset + verify Gmail)
    POST /api/send-reset   { "email": "name@gmail.com" }      -> email na may 6-digit code (nasa unahan) + button na link para sa password reset
    POST /api/send-verify  { "idToken": "<Firebase ID token>" } -> email na may 6-digit code + button na link para sa verify Gmail (naka-login na user lang)
-   POST /api/verify-code  { "idToken", "code" }               -> pag tama ang code: ibinibigay ang one-time oobCode para i-verify ang Gmail
+   POST /api/verify-code  { "idToken", "code" }               -> pag tama ang code: minamarkahang verified ang Gmail sa Firebase (Admin), saka uubusin ang code
    POST /api/reset-confirm { "email", "code" }                -> pag tama ang code: ibinibigay ang one-time oobCode para pumili ng bagong password
    POST /api/check-email  { "email": "name@gmail.com" }       -> { ok:true, taken:true|false }  (live check habang nagta-type sa Sign up)
    POST /api/delete-start   { "idToken", "password" }  -> tine-tsek ang password sa server, nagpapadala ng 6-digit code sa Gmail (Delete account)
@@ -64,6 +64,21 @@ async function makeCode(sa, requestType, email) {
   const j = await r.json();
   if (!r.ok) return { error: (j && j.error && j.error.message) || "unknown", raw: j };
   return { code: j.oobCode || new URL(j.oobLink).searchParams.get("oobCode") };
+}
+
+/* markahan na verified ang Gmail sa Firebase (Admin: accounts:update). Hindi na kailangan ng pangalawang oobCode, kaya wala nang
+   pangalawang tawag sa sendOobCode na puwedeng pumalya pagkatapos nang magamit ang code. */
+async function markVerified(sa, uid) {
+  try {
+    const token = await getAccessToken(sa);
+    const r = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${sa.project_id}/accounts:update`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + token },
+      body: JSON.stringify({ localId: uid, emailVerified: true })
+    });
+    if (!r.ok) { console.error("markVerified", r.status, await r.text().catch(() => "")); return false; }
+    return true;
+  } catch (e) { console.error("markVerified", e && e.message); return false; }
 }
 
 /* hanapin ang account ng Gmail (Firebase Admin lookup). user object / false (wala) / null (hindi matiyak) */
@@ -220,11 +235,14 @@ async function verifyCode(request, env) {
     const w = await whoIs(env, idToken);
     if (!w) return json({ ok: false, error: "token" }, 401);
     if (w.verified) return json({ ok: true, verified: true });
-    const v = await otpCall(env, w.uid, { op: "verify", h: await otpHash(env, w.uid, code, "ver") }, "ver");
+    /* 1) tama ba ang code? (hindi pa ito inuubos) */
+    const v = await otpCall(env, w.uid, { op: "verify", keep: true, h: await otpHash(env, w.uid, code, "ver") }, "ver");
     if (!v.ok) return otpFail(v);
-    const made = await makeCode(JSON.parse(env.FIREBASE_SERVICE_ACCOUNT), "VERIFY_EMAIL", w.email);
-    if (made.error) { console.error("verify-code oob", JSON.stringify(made.raw)); return json({ ok: false, error: "server" }, 502); }
-    return json({ ok: true, oobCode: made.code });
+    /* 2) i-verify ang Gmail sa Firebase. Kapag pumalya, nananatiling valid ang code kaya puwedeng ulitin ng user */
+    if (!(await markVerified(JSON.parse(env.FIREBASE_SERVICE_ACCOUNT), w.uid))) return json({ ok: false, error: "server" }, 502);
+    /* 3) tapos na: ubusin ang code (isang beses lang magagamit) */
+    await otpCall(env, w.uid, { op: "cancel" }, "ver").catch(() => {});
+    return json({ ok: true, verified: true });
   } catch (e) {
     console.error("verify-code", e && e.message);
     return json({ ok: false, error: "server" }, 502);
@@ -336,7 +354,7 @@ export class OtpBox {
       if (r && r.lockUntil > now) return out({ ok: false, reason: "locked", wait: Math.ceil((r.lockUntil - now) / 1000) });
       if (!r || !r.h) return out({ ok: false, reason: "none" });
       if (now > r.exp) { await this.st.delete("r"); return out({ ok: false, reason: "expired" }); }
-      if (same(r.h, String(b.h))) { await this.st.delete("r"); return out({ ok: true }); }   /* isang beses lang magagamit */
+      if (same(r.h, String(b.h))) { if (!b.keep) await this.st.delete("r"); return out({ ok: true }); }   /* isang beses lang magagamit (kapag keep, ubusin pagkatapos gamit ang op "cancel") */
       const tries = (r.tries || 0) + 1;
       if (tries >= OTP_TRIES) {
         await this.st.put("r", { h: "", exp: 0, tries, sentAt: r.sentAt, lockUntil: now + OTP_LOCK });
